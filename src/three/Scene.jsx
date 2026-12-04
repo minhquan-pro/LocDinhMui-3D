@@ -14,7 +14,6 @@ import GalleryBanh from './GalleryBanh.jsx'
 import CustomsBanh from './CustomsBanh.jsx'
 import BanhChung from './BanhChung.jsx'
 import Carp from './Carp.jsx'
-import QueTube from './QueTube.jsx'
 import { useAnchor } from './useAnchor.js'
 import { getTrayPose } from './poses.js'
 
@@ -63,7 +62,6 @@ export default function Scene({ reducedMotion, mobile }) {
       <GalleryBanh anchor="gallery-banh-intro" size={0.45} mobile={mobile} reducedMotion={reducedMotion} />
       <CustomsBanh mobile={mobile} reducedMotion={reducedMotion} />
       <Carp reducedMotion={reducedMotion} />
-      <QueTube reducedMotion={reducedMotion} />
       <Goat anchor="goat" reducedMotion={reducedMotion} mobile={mobile} />
       {!reducedMotion && <Petals count={mobile ? 40 : 120} />}
     </>

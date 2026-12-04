@@ -2,10 +2,6 @@ import Section from '../components/Section.jsx'
 import { useEffect, useState } from 'react'
 import { getCountdown } from '../lib/countdown.js'
 
-// TODO: thay bằng link Threads thật và nguồn bản nhạc trước khi phát hành.
-const THREADS_URL = 'https://www.threads.net/'
-const MUSIC_CREDIT = 'Nhạc nền: “Nhạc Tết” (nguồn đang cập nhật)'
-
 const units = [
   ['days', 'ngày'],
   ['hours', 'giờ'],
@@ -50,20 +46,6 @@ export default function Countdown() {
         )}
       </div>
       <div data-anchor="dem-nguoc-tray" aria-hidden="true" className="pointer-events-none relative h-[clamp(14rem,34svh,20rem)] w-full" />
-      <footer className="relative z-20 mt-auto w-full max-w-4xl border-t border-nhu/30 py-8 text-sm leading-relaxed text-ink/80">
-        <p>
-          Ảnh: các tác giả trên Pexels và Wikimedia Commons (ghi tên dưới từng mục) · {MUSIC_CREDIT}
-        </p>
-        <p className="mt-2">Lộc Đinh Mùi là dự án cá nhân với thương hiệu hư cấu.</p>
-        <a
-          href={THREADS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex min-h-11 items-center rounded-full border-2 border-nhu px-5 font-bold text-nhu transition-colors hover:bg-nhu hover:text-[#7a0f14]"
-        >
-          Theo dõi trên Threads
-        </a>
-      </footer>
     </Section>
   )
 }

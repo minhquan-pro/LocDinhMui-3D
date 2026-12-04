@@ -7,7 +7,6 @@ export const SECTIONS = [
   { id: 'mam-ngu-qua', label: 'MÂM NGŨ QUẢ', bg: '#4a0a0d', ink: '#fff4e0', layout: 'altar' },
   { id: 'chon-mau', label: 'CHỌN MẪU BAO', bg: null, ink: null, themed: 'pick', layout: 'showcase' },
   { id: 'nhan-li-xi', label: 'NHẬN LÌ XÌ', bg: '#0f1b3d', ink: '#fff4e0', layout: 'card' },
-  { id: 'gieo-que', label: 'GIEO QUẺ ĐẦU NĂM', bg: '#3b2314', ink: '#fff4e0', layout: 'oracle' },
   { id: 'dem-nguoc', label: 'ĐẾM NGƯỢC', bg: '#7a0f14', ink: '#fff4e0', layout: 'countdown' },
 ]
 

@@ -14,7 +14,6 @@ import Moments from './sections/Moments.jsx'
 import MamNguQua from './sections/MamNguQua.jsx'
 import PickDesign from './sections/PickDesign.jsx'
 import LuckyMoney from './sections/LuckyMoney.jsx'
-import Fortune from './sections/Fortune.jsx'
 import Countdown from './sections/Countdown.jsx'
 import Cursor from './components/Cursor.jsx'
 import InAppBanner from './components/InAppBanner.jsx'
@@ -84,7 +83,6 @@ export default function App() {
       <MamNguQua />
       <PickDesign />
       <LuckyMoney />
-      <Fortune />
       <Countdown />
     </main>
   )

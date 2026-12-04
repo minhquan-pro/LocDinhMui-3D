@@ -7,7 +7,7 @@ const flagged = (key) => SECTION_IDS.filter((_, i) => getPose(i, false)[key])
 
 describe('poses', () => {
   it('has one pose per section in page order', () => {
-    expect(SECTION_IDS).toEqual(['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'mam-ngu-qua', 'chon-mau', 'nhan-li-xi', 'gieo-que', 'dem-nguoc'])
+    expect(SECTION_IDS).toEqual(['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'mam-ngu-qua', 'chon-mau', 'nhan-li-xi', 'dem-nguoc'])
     SECTION_IDS.forEach((_, i) => expect(getPose(i, false)).toBeTruthy())
   })
 
@@ -68,7 +68,7 @@ describe('poses', () => {
     }
   })
 
-  it.each(['lich-tet', 'khoanh-khac', 'mam-ngu-qua', 'gieo-que'])('parks the envelope small in the top-right corner of %s and holds it', (id) => {
+  it.each(['lich-tet', 'khoanh-khac', 'mam-ngu-qua'])('parks the envelope small in the top-right corner of %s and holds it', (id) => {
     const gallery = at(id)
     const { position, scale } = getPose(gallery, false)
     expect(position[0]).toBeGreaterThan(2.5)

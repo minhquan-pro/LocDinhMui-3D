@@ -1,6 +1,6 @@
 const TAU = Math.PI * 2
 
-export const SECTION_IDS = ['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'mam-ngu-qua', 'chon-mau', 'nhan-li-xi', 'gieo-que', 'dem-nguoc']
+export const SECTION_IDS = ['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'mam-ngu-qua', 'chon-mau', 'nhan-li-xi', 'dem-nguoc']
 
 const base = { open: 0, tray: 0, sticker: 0, orbit: 0, scale: 1 }
 
@@ -65,14 +65,6 @@ const desktop = [
   },
   {
     ...base,
-    position: [3.15, 2.05, -0.5],
-    rotation: [TAU, TAU, -0.1],
-    scale: 0.35,
-    hold: true,
-    mobile: { position: [1.4, 1.9, 0], scale: 0.25 },
-  },
-  {
-    ...base,
     position: [0, -0.8, 0],
     rotation: [TAU - 1.15, TAU, 0],
     tray: 1,
@@ -81,7 +73,7 @@ const desktop = [
   },
 ]
 
-const mobileY = [0.85, 0.95, 1.9, 1.1, 1.48, 1.9, 0.95, 0.95, 1.9, -0.4]
+const mobileY = [0.85, 0.95, 1.9, 1.1, 1.48, 1.9, 0.95, 0.95, -0.4]
 
 export const CAMERA_Z = 6
 export const FOV = 35
