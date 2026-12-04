@@ -10,6 +10,7 @@ export const useStore = create((set, get) => ({
   transitioning: false,
   inkOrigin: CENTER,
   opened: false,
+  splashOpened: false,
   opening: false,
   envelopeHover: false,
   queShake: 0,

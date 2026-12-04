@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import Sky from "./Sky.jsx";
+import { useStore } from "../store.js";
 import SplashScene from "./splash/SplashScene.jsx";
 import BanhShelf from "./splash/BanhShelf.jsx";
 
@@ -48,6 +49,7 @@ export default function Splash() {
 
   useEffect(() => {
     if (!opened) return;
+    useStore.setState({ splashOpened: true });
     const timer = setTimeout(() => setGone(true), CLEAR_AFTER);
     return () => clearTimeout(timer);
   }, [opened]);

@@ -8,6 +8,7 @@ import { centerOf } from "../lib/screen.js";
 export default function Hero() {
   const themeIndex = useStore((s) => s.themeIndex);
   const setTheme = useStore((s) => s.setTheme);
+  const splashOpened = useStore((s) => s.splashOpened);
   const groupRef = useRef();
 
   const onKeyDown = (e) => {
@@ -19,7 +20,7 @@ export default function Hero() {
     const buttons = groupRef.current.children;
     const i = (themeIndex + step + themes.length) % themes.length;
     setTheme(i, centerOf(buttons[i]));
-    buttons[useStore.getState().themeIndex].focus();
+    buttons[useStore.getState().themeIndex].focus({ preventScroll: true });
   };
 
   return (
@@ -30,14 +31,32 @@ export default function Hero() {
     >
       <div
         aria-hidden="true"
-        className="sunburst top-[38%] left-1/2 md:left-[70%] md:top-1/2"
+        className="sunburst top-[24svh] left-1/2 md:top-1/2 md:left-[72%]"
       />
-      <p
+      <div
+        data-env-anchor
         aria-hidden="true"
-        className="pointer-events-none absolute top-[14%] left-1/2 z-0 -translate-x-1/2 font-display text-[clamp(9rem,42vw,30rem)] leading-none md:text-[clamp(8rem,calc((70vw_-_33rem)_*_1.12),30rem)] font-extrabold select-none md:top-1/2 md:left-[70%] md:-translate-y-1/2"
-      >
-        LỘC
-      </p>
+        className="pointer-events-none absolute top-[4svh] left-1/2 h-[40svh] w-[22svh] -translate-x-1/2 md:top-[46%] md:left-[72%] md:h-[72svh] md:w-[35svh] md:-translate-y-1/2"
+      />
+      <MotionConfig reducedMotion="user">
+        <p
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[14%] left-1/2 z-0 flex -translate-x-1/2 font-display text-[clamp(9rem,42vw,30rem)] leading-none font-extrabold whitespace-nowrap select-none md:top-[46%] md:left-[72%] md:-translate-y-1/2 md:text-[clamp(8rem,calc((70vw_-_33rem)_*_1.12),30rem)]"
+        >
+          {["L", "Ộ", "C"].map((ch, i) => (
+            <motion.span
+              key={ch}
+              className="loc-chu inline-block"
+              style={{ animationDelay: `${i * 0.35}s` }}
+              initial={{ y: "0.35em", opacity: 0, rotate: i === 1 ? 0 : (i - 1) * 6 }}
+              animate={splashOpened ? { y: 0, opacity: 1, rotate: 0 } : undefined}
+              transition={{ delay: 0.55 + i * 0.14, duration: 0.9, ease: [0.2, 0.9, 0.25, 1.15] }}
+            >
+              {ch}
+            </motion.span>
+          ))}
+        </p>
+      </MotionConfig>
       <div
         data-anchor="hero-blossom"
         aria-hidden="true"
@@ -51,7 +70,7 @@ export default function Hero() {
       <div
         data-anchor="hero-coins"
         aria-hidden="true"
-        className="pointer-events-none absolute top-[28%] left-1/2 size-8 md:top-[46%] md:left-[70%]"
+        className="pointer-events-none absolute top-[24svh] left-1/2 size-8 md:top-1/2 md:left-[72%]"
       />
 
       <div className="relative z-20 flex flex-1 flex-col justify-end px-4 pt-[48svh] md:justify-center md:px-16 md:pt-28">
@@ -59,7 +78,7 @@ export default function Hero() {
           Xuân Đinh Mùi / 2027
         </p>
         <h1 className="mt-4 max-w-xl font-display text-5xl leading-[0.95] font-extrabold tracking-tight text-balance md:text-7xl">
-          Tết này trao lộc, Mở trọn niềm vui.
+          Tết này trao lộc, mở trọn niềm vui.
         </h1>
         <p className="mt-6 max-w-md text-base leading-relaxed md:text-lg">
           Một chiếc phong bao đỏ thắm thay lời chúc vạn sự như ý đầu xuân. Cùng

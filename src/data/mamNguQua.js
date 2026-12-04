@@ -33,7 +33,6 @@ export const MAM_PHOTO = {
 export const HOTSPOTS = [
   { id: 'buoi', name: 'Bưởi', meaning: 'tròn đầy, sum vầy, cả nhà đông đủ', x: 47, y: 23, side: 'left', cardY: 18 },
   { id: 'dua-hau', name: 'Dưa hấu', meaning: 'ruột đỏ là đỏ vận, khắc chữ Phúc Lộc để cầu may', x: 70, y: 45, side: 'right', cardY: 30 },
-  { id: 'phat-thu', name: 'Phật thủ', meaning: 'bàn tay Phật che chở, ban phúc lành cho cả nhà', x: 43, y: 48, side: 'left', cardY: 46 },
   { id: 'tao', name: 'Táo', meaning: 'chữ Phú (giàu có) trong lời chúc đầu năm', x: 24, y: 57, side: 'left', cardY: 74 },
   { id: 'ot', name: 'Ớt', meaning: 'đỏ rực, mong một năm sung túc, đủ đầy', x: 78, y: 66, side: 'right', cardY: 58 },
   { id: 'quat', name: 'Quất', meaning: 'đọc gần chữ Cát, cả năm may mắn', x: 83, y: 86, side: 'right', cardY: 86 },

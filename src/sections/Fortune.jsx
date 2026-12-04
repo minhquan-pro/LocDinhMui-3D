@@ -5,6 +5,7 @@ import { useStore } from '../store.js'
 import { hasWebGL } from '../lib/device.js'
 import { createShakeDetector } from '../lib/shake.js'
 import { renderQueImage, slugify } from '../lib/share.js'
+import { keepInView } from '../lib/scroll.js'
 
 const webgl = hasWebGL()
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -134,6 +135,7 @@ export default function Fortune() {
   const queId = useStore((s) => s.queId)
   const [phase, setPhase] = useState('idle')
   const sectionRef = useRef()
+  const resultRef = useRef()
   const timer = useRef()
 
   const toss = () => {
@@ -144,6 +146,7 @@ export default function Fortune() {
     timer.current = setTimeout(() => {
       setPhase('shown')
       if (!reducedMotion) navigator.vibrate?.(60)
+      timer.current = setTimeout(() => keepInView(resultRef.current), reducedMotion ? 0 : 550)
     }, REVEAL_MS)
   }
 
@@ -186,20 +189,19 @@ export default function Fortune() {
         </div>
 
         <div>
-          <div role="status" aria-live="polite">
+          <div ref={resultRef} role="status" aria-live="polite" className="grid min-h-[26rem] md:min-h-[36rem]">
             {que ? (
               <QueCard que={que} />
             ) : (
-              <div className="grid min-h-[26rem] place-items-center rounded-3xl border-2 border-dashed border-giay/40 p-8 text-center">
+              <div className="grid place-items-center rounded-3xl border-2 border-dashed border-giay/40 p-8 text-center">
                 <p className="max-w-xs font-script text-3xl leading-snug opacity-80">
                   {phase === 'shaking' ? 'Ống xăm đang lắc…' : 'Quẻ đầu năm của bạn sẽ hiện ở đây.'}
                 </p>
               </div>
             )}
           </div>
-          {que && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              {image?.url ? (
+          <div className="mt-6 flex min-h-12 flex-wrap gap-3">
+            {que && (image?.url ? (
                 <a
                   href={image.url}
                   download={`que-${que.id}-${slugify(que.name)}.png`}
@@ -211,7 +213,8 @@ export default function Fortune() {
                 <span className="inline-flex min-h-12 items-center rounded-full border-2 border-dashed border-giay/40 px-6 text-sm">
                   {image?.error ? 'Chưa tạo được ảnh, gieo lại thử nhé' : 'Đang tạo ảnh…'}
                 </span>
-              )}
+            ))}
+            {que && (
               <button
                 type="button"
                 onClick={toss}
@@ -219,8 +222,8 @@ export default function Fortune() {
               >
                 Gieo lại
               </button>
-            </div>
-          )}
+            )}
+          </div>
           <p className="mt-6 text-sm opacity-75">Quẻ chỉ để vui đầu năm.</p>
         </div>
       </div>

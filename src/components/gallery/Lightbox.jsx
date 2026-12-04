@@ -85,7 +85,7 @@ export default function Lightbox({ photo, onClose, onStep, images = IMAGES, labe
               <source type="image/avif" srcSet={srcSet(photo.id, 'avif', img.widths)} sizes="100vw" />
               <source type="image/webp" srcSet={srcSet(photo.id, 'webp', img.widths)} sizes="100vw" />
               <img
-                src={imgUrl(photo.id, 1280, 'webp')}
+                src={imgUrl(photo.id, img.widths[1] ?? img.widths[0], 'webp')}
                 width={img.w}
                 height={img.h}
                 alt={photo.alt}

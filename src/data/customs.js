@@ -12,6 +12,7 @@ export const CUSTOMS = [
     body: 'Tiền mừng tuổi đầu năm, bỏ trong bao đỏ kèm một lời chúc.',
     tip: 'Tiền mới, số chẵn là đẹp, nhưng câu chúc đi kèm mới là thứ được nhớ.',
     photo: {
+      position: '40% 62%',
       ...pexels('Fenn', 'fenn', 'child-receiving-lucky-money-during-lunar-new-year-35848064'),
       alt: 'Cậu bé vui mừng nhận bao lì xì đầu năm',
       src: '35848064.jpg',
@@ -24,6 +25,7 @@ export const CUSTOMS = [
     body: 'Sáng mùng 1 chúc ông bà cha mẹ trước, rồi mới tới họ hàng, bạn bè.',
     tip: 'Thủ sẵn 3 câu chúc khác nhau, đỡ phải "an khang thịnh vượng" cả ngày.',
     photo: {
+      position: '70% 50%',
       ...pexels('Huỳnh Như Mavi', 'mavihnt', 'vietnamese-family-celebrates-tet-with-red-envelopes-36840772'),
       alt: 'Bà mặc áo dài mừng tuổi các cháu bên cây mai',
       src: '36840772.jpg',
@@ -47,14 +49,14 @@ export const CUSTOMS = [
     title: 'Mâm ngũ quả',
     body: 'Năm loại quả bày trên bàn thờ, mong một năm đủ đầy.',
     tip: 'Miền Nam hay bày mãng cầu, dừa, đu đủ, xoài: cầu vừa đủ xài.',
-    // Pexels/Unsplash không có mâm ngũ quả Việt Nam; ảnh này public domain trên Wikimedia Commons.
+    // Dùng lại ảnh Rachel41Ng (CC0) của section #mam-ngu-qua, crop vuông bằng object-position.
     photo: {
-      author: 'Phương Huy',
-      authorUrl: 'https://vi.wikipedia.org/wiki/User:Ph%C6%B0%C6%A1ng_Huy',
-      commonsUrl: 'https://commons.wikimedia.org/wiki/File:M%C3%A2m_ng%C5%A9_qu%E1%BA%A3_c%C3%BAng_giao_th%E1%BB%ABa_T%E1%BA%BFt_%C4%90inh_D%E1%BA%ADu_2017_t%E1%BA%A1i_%C4%90%C3%B4ng_H%C3%A0.jpg',
-      alt: 'Mâm ngũ quả cúng giao thừa nhìn từ trên xuống: đu đủ, mãng cầu, dừa, xoài, táo và quýt trên khay đỏ',
-      src: 'commons-1.jpg',
-      crop: { aspect: '1/1', focusX: 0.5 },
+      imageId: 'mam-ngu-qua',
+      author: 'Rachel41Ng',
+      authorUrl: 'https://commons.wikimedia.org/wiki/User:Rachel41Ng',
+      commonsUrl: 'https://commons.wikimedia.org/wiki/File:M%E1%BA%ABu_trang_tr%C3%AD_m%C3%A2m_hoa_qu%E1%BA%A3_ng%C3%A0y_T%E1%BA%BFt.jpg',
+      alt: 'Mâm ngũ quả ngày Tết với bưởi, dưa hấu khắc chữ, ớt, quất và táo bày trên khay mây tre',
+      position: '55% 45%',
     },
   },
   {
@@ -62,7 +64,7 @@ export const CUSTOMS = [
     title: 'Gói bánh chưng',
     body: 'Chuyện xưa kể Lang Liêu dâng vua Hùng chiếc bánh vuông tượng trưng cho đất, gói lòng biết ơn trời đất tổ tiên.',
     legend:
-      'Vua Hùng thứ sáu muốn truyền ngôi, bảo các con dâng lễ vật ngon nhất. Lang Liêu nghèo, được thần báo mộng lấy gạo nếp làm bánh vuông tượng đất, bánh tròn tượng trời. Vua nếm, khen đó là lễ vật ý nghĩa nhất và truyền ngôi cho chàng.',
+      'Vua Hùng thứ sáu bảo các con dâng lễ vật ngon nhất để chọn người nối ngôi. Lang Liêu dâng bánh vuông tượng đất, bánh tròn tượng trời, và được vua truyền ngôi.',
     tip: 'Cắt bánh bằng lạt mới chuẩn vị.',
     photo: {
       ...pexels('Son Tung Tran', 'son-tung-tran-17375059', 'boxes-in-pot-6732411'),

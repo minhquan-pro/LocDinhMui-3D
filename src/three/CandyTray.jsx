@@ -32,7 +32,7 @@ function candyLayout() {
   return items
 }
 
-export default function CandyTray({ ref, children }) {
+export default function CandyTray({ ref, children, ...props }) {
   const candiesRef = useRef()
   const items = useMemo(candyLayout, [])
 
@@ -52,7 +52,7 @@ export default function CandyTray({ ref, children }) {
   }, [items])
 
   return (
-    <group ref={ref} position={[0, -4.5, 0]}>
+    <group ref={ref} {...props}>
       <Platter sides={COMPARTMENTS} />
       <mesh position={[0, 0.1, 0]}>
         <cylinderGeometry args={[0.3, 0.3, 0.08, 24, 1, true]} />

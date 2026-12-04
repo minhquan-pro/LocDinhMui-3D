@@ -18,6 +18,8 @@ const ORDER = String(SECTIONS.findIndex((s) => s.id === 'khoanh-khac')).padStart
 const byId = Object.fromEntries(GALLERY.map((p, i) => [p.id, { item: p, index: i }]))
 const authors = [...new Map(GALLERY.map((p) => [p.authorUrl, p.author])).entries()]
 const pad = (n) => String(n).padStart(2, '0')
+// Quãng cuộn = quãng trượt ngang × SCRUB (<1 là cuộn ít mà ảnh chạy nhanh hơn)
+const SCRUB = 0.55
 
 function Quote({ quote }) {
   return (
@@ -92,7 +94,7 @@ export default function Moments() {
           scrollTrigger: {
             trigger: pinRef.current,
             start: 'top top',
-            end: () => `+=${travel()}`,
+            end: () => `+=${travel() * SCRUB}`,
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
@@ -136,7 +138,7 @@ export default function Moments() {
   const close = () => {
     const i = open
     setOpen(null)
-    requestAnimationFrame(() => pinRef.current?.querySelector(`button[data-index="${i}"]`)?.focus())
+    requestAnimationFrame(() => pinRef.current?.querySelector(`button[data-index="${i}"]`)?.focus({ preventScroll: true }))
   }
 
   return (
@@ -149,12 +151,18 @@ export default function Moments() {
         <SectionLabel index={ORDER} label={SECTIONS[+ORDER].label} className="lg:motion-safe:absolute lg:motion-safe:top-24 lg:motion-safe:left-16" />
         <div
           ref={trackRef}
-          className="mt-14 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:h-full lg:motion-safe:w-max lg:motion-safe:items-center lg:motion-safe:gap-24 lg:motion-safe:px-16 lg:motion-safe:pt-32 lg:motion-safe:pb-24"
+          className="mt-14 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:h-full lg:motion-safe:w-max lg:motion-safe:items-center lg:motion-safe:gap-16 lg:motion-safe:px-16 lg:motion-safe:pt-32 lg:motion-safe:pb-24"
         >
-          <h2 className="max-w-3xl font-display text-5xl leading-[0.95] font-extrabold tracking-tight md:text-7xl lg:motion-safe:w-120 lg:motion-safe:shrink-0">
-            Tết là những việc nhỏ, làm cùng nhau.
-          </h2>
-          <ol className="mt-14 grid grid-cols-2 items-start gap-x-4 gap-y-10 md:gap-x-8 lg:grid-cols-3 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:h-full lg:motion-safe:gap-20">
+          <div className="max-w-3xl lg:motion-safe:w-120 lg:motion-safe:shrink-0">
+            <h2 className="font-display text-5xl leading-[0.95] font-extrabold tracking-tight md:text-7xl">Tết là những việc nhỏ, làm cùng nhau.</h2>
+            <div className="mt-8 flex items-center gap-5">
+              <div data-anchor="gallery-banh-intro" aria-hidden="true" className="size-24 shrink-0 md:size-28" />
+              <p className="max-w-xs text-lg leading-relaxed">
+                Từ nồi bánh chưng đêm Ba Mươi tới chùm pháo hoa giao thừa, cuộn sang ngang để đi qua mười hai khoảnh khắc ấy.
+              </p>
+            </div>
+          </div>
+          <ol className="mt-14 grid grid-cols-2 items-start gap-x-4 gap-y-10 md:gap-x-8 lg:grid-cols-3 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:h-full lg:motion-safe:gap-12">
             {TRACK.map((k) => (
               <li
                 key={k}

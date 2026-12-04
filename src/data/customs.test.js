@@ -3,7 +3,10 @@ import { existsSync } from 'node:fs'
 import { CUSTOMS } from './customs.js'
 import { GALLERY } from './gallery.js'
 import { LICH_TET } from './lichTet.js'
-import IMAGES from './customs-images.json'
+import CUSTOM_IMAGES from './customs-images.json'
+import MAM_IMAGES from './mam-images.json'
+
+const IMAGES = { ...CUSTOM_IMAGES, ...MAM_IMAGES }
 
 const others = [...GALLERY, ...LICH_TET.map((m) => m.photo)].map((p) => p.pexelsUrl)
 
@@ -22,10 +25,11 @@ describe('CUSTOMS', () => {
     } else {
       expect(c.photo.commonsUrl.startsWith('https://commons.wikimedia.org/wiki/File:')).toBe(true)
     }
-    const img = IMAGES[`phong-tuc-${id}`]
-    expect(img.widths).toEqual([640, 1280, 1920])
+    const key = c.photo.imageId ?? `phong-tuc-${id}`
+    const img = IMAGES[key]
+    expect(img.widths.length).toBe(3)
     expect(img.lqip.startsWith('data:image/webp;base64,')).toBe(true)
     for (const w of img.widths)
-      for (const ext of ['avif', 'webp']) expect(existsSync(`public/gallery/phong-tuc-${id}-${w}.${ext}`), `${w}.${ext}`).toBe(true)
+      for (const ext of ['avif', 'webp']) expect(existsSync(`public/gallery/${key}-${w}.${ext}`), `${w}.${ext}`).toBe(true)
   })
 })

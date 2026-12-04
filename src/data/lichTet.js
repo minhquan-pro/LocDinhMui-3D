@@ -46,8 +46,8 @@ export const LICH_TET = [
   {
     id: 'giao-thua',
     date: '2027-02-05',
-    solar: '5/2 → 0h 6/2',
-    lunar: 'Đêm 29 tháng Chạp',
+    solar: '5/2',
+    lunar: 'Đêm 29 tháng Chạp → 0h 6/2',
     title: 'Giao thừa',
     custom: 'Đúng nửa đêm cả nhà cúng trời đất, tiễn năm cũ, đón năm mới và ngẩng lên xem pháo hoa.',
     art: 'phao-hoa',

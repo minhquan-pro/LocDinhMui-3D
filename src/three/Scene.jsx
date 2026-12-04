@@ -15,11 +15,31 @@ import CustomsBanh from './CustomsBanh.jsx'
 import BanhChung from './BanhChung.jsx'
 import Carp from './Carp.jsx'
 import QueTube from './QueTube.jsx'
+import { useAnchor } from './useAnchor.js'
+import { getTrayPose } from './poses.js'
+
+function Tray({ mobile }) {
+  const anchor = useAnchor('dem-nguoc-tray')
+  const { rotation, scale } = getTrayPose(mobile)
+  return (
+    <group ref={anchor}>
+      <CandyTray rotation={rotation} scale={scale}>
+        {mobile ? (
+          <BanhChung position={[0.6, 0.21, 1.6]} rotation-y={-0.5} scale={0.6} />
+        ) : (
+          <>
+            <BanhChung position={[-1.6, 0.21, 0.1]} rotation-y={0.4} scale={0.62} />
+            <BanhChung position={[1.6, 0.21, 0.1]} rotation-y={-0.5} scale={0.62} />
+          </>
+        )}
+      </CandyTray>
+    </group>
+  )
+}
 
 export default function Scene({ reducedMotion, mobile }) {
   const envelopeRef = useRef()
-  const trayRef = useRef()
-  useScrollTimeline(envelopeRef, trayRef)
+  useScrollTimeline(envelopeRef)
   return (
     <>
       <ambientLight intensity={0.35} />
@@ -33,22 +53,14 @@ export default function Scene({ reducedMotion, mobile }) {
         <Lightformer form="rect" color="#fff1d6" intensity={2.2} position={[0, 0.5, 7]} scale={[7, 4, 1]} target={[0, 0, 0]} />
       </Environment>
       <Envelope ref={envelopeRef} reducedMotion={reducedMotion} />
-      <CandyTray ref={trayRef}>
-        {mobile ? (
-          <BanhChung position={[0.6, 0.21, 1.6]} rotation-y={-0.5} scale={0.6} />
-        ) : (
-          <>
-            <BanhChung position={[-1.6, 0.21, 0.1]} rotation-y={0.4} scale={0.62} />
-            <BanhChung position={[1.6, 0.21, 0.1]} rotation-y={-0.5} scale={0.62} />
-          </>
-        )}
-      </CandyTray>
+      <Tray mobile={mobile} />
       {!mobile && <PeekEnvelopes />}
       <BlossomBranch kind="dao" anchor="hero-blossom" scale={mobile ? 0.55 : 1} reducedMotion={reducedMotion} />
       {!mobile && <Coins anchor="hero-coins" reducedMotion={reducedMotion} />}
       {!mobile && <Lanterns anchor="hero-lanterns" reducedMotion={reducedMotion} />}
       {!mobile && <Couplets reducedMotion={reducedMotion} />}
       <GalleryBanh mobile={mobile} reducedMotion={reducedMotion} />
+      <GalleryBanh anchor="gallery-banh-intro" size={0.45} mobile={mobile} reducedMotion={reducedMotion} />
       <CustomsBanh mobile={mobile} reducedMotion={reducedMotion} />
       <Carp reducedMotion={reducedMotion} />
       <QueTube reducedMotion={reducedMotion} />

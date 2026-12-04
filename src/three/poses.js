@@ -96,7 +96,12 @@ export function stageCenter(index, mobile) {
   return { left: (x / h) * 100, top: 50 - (y / h) * 100, unit: 100 / h }
 }
 
-export const TRAY_HIDDEN_Y = -4.5
+// Vùng neo (đơn vị svh, tính từ đỉnh section) bao trọn bao ở pose này: tâm + kích thước.
+export function stageBox(index, mobile) {
+  const c = stageCenter(index, mobile)
+  const s = getPose(index, mobile).scale * c.unit
+  return { ...c, height: s * 2.1, width: s * 1.15 }
+}
 
 export function getPose(index, mobile) {
   const pose = desktop[index]

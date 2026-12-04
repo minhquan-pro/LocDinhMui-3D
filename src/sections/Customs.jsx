@@ -7,7 +7,8 @@ import SectionLabel from '../components/SectionLabel.jsx'
 import Lightbox from '../components/gallery/Lightbox.jsx'
 import { Blossom } from '../components/splash/Blossom.jsx'
 import { CUSTOMS } from '../data/customs.js'
-import IMAGES from '../data/customs-images.json'
+import CUSTOM_IMAGES from '../data/customs-images.json'
+import MAM_IMAGES from '../data/mam-images.json'
 import { SECTIONS } from '../sections.js'
 import { imgUrl, srcSet, wrap } from '../lib/gallery.js'
 import { scrollToY } from '../lib/scroll.js'
@@ -15,7 +16,8 @@ import { scrollToY } from '../lib/scroll.js'
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const ORDER = String(SECTIONS.findIndex((s) => s.id === 'phong-tuc')).padStart(2, '0')
-const imageId = (c) => `phong-tuc-${c.id}`
+const IMAGES = { ...CUSTOM_IMAGES, ...MAM_IMAGES }
+const imageId = (c) => c.photo.imageId ?? `phong-tuc-${c.id}`
 const LAYOUT = ['banh-chung', 'li-xi', 'chuc-tet', 'xong-dat', 'mam-ngu-qua'].map((id) => CUSTOMS.findIndex((c) => c.id === id))
 const CARD_CLASS = {
   'banh-chung': 'col-span-2 min-h-[26rem] md:h-[30rem]',
@@ -84,12 +86,12 @@ function Credit({ photo }) {
   )
 }
 
-function Note({ tip, tilt, always }) {
+function Note({ tip, tilt, bottom }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute top-4 right-4 z-20 hidden w-[min(15rem,64%)] transition-opacity duration-300 md:block ${
-        always ? '' : 'md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100'
+      className={`pointer-events-none absolute right-4 z-30 hidden w-[min(15rem,64%)] transition-opacity duration-300 md:block md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 ${
+        bottom ? 'bottom-4 w-[min(13rem,34%)]' : 'top-4'
       }`}
       style={{ rotate: `${tilt}deg` }}
     >
@@ -116,7 +118,7 @@ function Card({ c, n, onOpen, onShowBanh }) {
             <source type="image/avif" srcSet={srcSet(imageId(c), 'avif', img.widths)} sizes={big ? SIZES.big : SIZES.small} />
             <source type="image/webp" srcSet={srcSet(imageId(c), 'webp', img.widths)} sizes={big ? SIZES.big : SIZES.small} />
             <img
-              src={imgUrl(imageId(c), 640, 'webp')}
+              src={imgUrl(imageId(c), img.widths[0], 'webp')}
               width={img.w}
               height={img.h}
               alt={c.photo.alt}
@@ -124,10 +126,11 @@ function Card({ c, n, onOpen, onShowBanh }) {
               decoding="async"
               data-parallax
               className="absolute inset-x-0 -top-[6%] h-[112%] w-full object-cover"
+              style={{ objectPosition: c.photo.position }}
             />
           </picture>
         </div>
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-black/10 md:from-black/70 md:via-black/30 md:to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/0" />
         <button
           type="button"
           data-open={c.id}
@@ -136,7 +139,7 @@ function Card({ c, n, onOpen, onShowBanh }) {
           className="absolute inset-0 z-10 rounded-[20px] focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-mai"
         />
         <span className="absolute top-4 left-4 z-20 rounded-full bg-giay px-2.5 py-1 font-mono text-xs font-medium text-muc">{n}</span>
-        <Note tip={c.tip} tilt={n % 2 ? 3 : -3} always={big} />
+        <Note tip={c.tip} tilt={n % 2 ? 3 : -3} bottom={big} />
         <div className={`pointer-events-none relative z-20 p-4 [text-shadow:0_1px_12px_rgba(0,0,0,0.45)] md:p-5 ${big ? 'md:max-w-[34rem] md:p-7' : ''}`}>
           <h3 className={`font-display leading-none font-extrabold tracking-tight ${big ? 'text-4xl md:text-5xl' : 'text-2xl md:text-3xl'}`}>{c.title}</h3>
           <p className={`mt-2 leading-snug ${big ? 'md:text-lg' : 'text-sm md:text-base'}`}>{c.body}</p>
@@ -200,7 +203,7 @@ export default function Customs() {
   const close = () => {
     const id = CUSTOMS[open].id
     setOpen(null)
-    requestAnimationFrame(() => root.current?.querySelector(`button[data-open="${id}"]`)?.focus())
+    requestAnimationFrame(() => root.current?.querySelector(`button[data-open="${id}"]`)?.focus({ preventScroll: true }))
   }
 
   const current = open === null ? null : CUSTOMS[open]
@@ -246,7 +249,7 @@ export default function Customs() {
             </li>
           </ul>
           <p data-reveal className="mt-6 font-mono text-[0.7rem] tracking-wide text-giay/70">
-            Ảnh: {PEXELS_AUTHORS} / Pexels · {COMMONS_AUTHORS} / Wikimedia Commons
+            Ảnh: {PEXELS_AUTHORS} / Pexels · {COMMONS_AUTHORS} / Wikimedia Commons (CC0)
           </p>
         </div>
       </div>

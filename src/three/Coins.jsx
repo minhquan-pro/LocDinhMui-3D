@@ -38,7 +38,7 @@ export default function Coins({ anchor, count = 5, radius = 1.05, reducedMotion 
       {Array.from({ length: count }, (_, i) => (
         <mesh key={i} ref={(m) => (coins.current[i] = m)}>
           <extrudeGeometry args={[shape, EXTRUDE]} />
-          <meshStandardMaterial color="#e8b64c" roughness={0.28} metalness={1} />
+          <meshStandardMaterial color="#f2c14e" roughness={0.32} metalness={0.7} emissive="#9a6a08" emissiveIntensity={0.35} />
         </mesh>
       ))}
     </group>

@@ -2,7 +2,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import Section from '../components/Section.jsx'
 import { useStore } from '../store.js'
 import { themes } from '../themes.js'
-import { SECTION_IDS, stageCenter } from '../three/poses.js'
+import { SECTION_IDS, stageBox } from '../three/poses.js'
 
 const SCALES = [
   ['luck', 'May mắn'],
@@ -11,13 +11,17 @@ const SCALES = [
 ]
 
 const PICK = SECTION_IDS.indexOf('chon-mau')
-const desk = stageCenter(PICK, false)
-const phone = stageCenter(PICK, true)
+const desk = stageBox(PICK, false)
+const phone = stageBox(PICK, true)
 const STAGE = {
   '--sx': `${phone.left}svh`,
   '--sy': `${phone.top}svh`,
+  '--sw': `${phone.width}svh`,
+  '--sh': `${phone.height}svh`,
   '--sx-md': `${desk.left}svh`,
   '--sy-md': `${desk.top}svh`,
+  '--sw-md': `${desk.width}svh`,
+  '--sh-md': `${desk.height}svh`,
 }
 const AT_STAGE = 'left-[calc(50%+var(--sx))] top-(--sy) md:left-[calc(50%+var(--sx-md))] md:top-(--sy-md)'
 
@@ -40,7 +44,7 @@ function Dots({ value }) {
 
 function Title({ theme }) {
   return (
-    <h2 className="mt-8 grid pt-[0.3em] font-display text-[clamp(3rem,5.4vw,6rem)] leading-[0.95] font-extrabold tracking-tight">
+    <h2 className="mt-8 grid min-h-[2.2em] content-start pt-[0.3em] font-display text-[clamp(3rem,5.4vw,6rem)] leading-[0.95] font-extrabold tracking-tight">
       <span className="sr-only">{theme.name}</span>
       <AnimatePresence initial={false}>
         <motion.span
@@ -111,7 +115,8 @@ export default function PickDesign() {
               {current.mark}
             </motion.p>
           </AnimatePresence>
-          <div data-anchor="pick-prev" className="absolute top-[62svh] left-[calc(50%+var(--sx-md)-36svh)] hidden size-8 md:block" />
+          <div data-env-anchor className={`absolute ${AT_STAGE} h-(--sh) w-(--sw) -translate-1/2 md:h-(--sh-md) md:w-(--sw-md)`} />
+          <div data-anchor="pick-prev" className="absolute top-[80svh] left-[calc(50%+var(--sx-md)-26svh)] hidden size-8 md:block" />
           <div data-anchor="pick-next" className="absolute top-[38svh] left-[calc(50%+var(--sx-md)+38svh)] hidden size-8 md:block" />
         </div>
 
@@ -137,10 +142,10 @@ export default function PickDesign() {
               </span>
             </p>
             <Title theme={current} />
-            <p className="mt-5 max-w-md text-lg leading-relaxed">{current.meaning}</p>
+            <p className="mt-5 min-h-[4.9em] max-w-md text-lg leading-relaxed">{current.meaning}</p>
             <div className="mt-6 inline-block rounded-2xl border-2 border-dashed border-current/50 px-4 py-3">
               <p className="font-mono text-[11px] font-medium tracking-[0.2em] uppercase opacity-75">Lời chúc in kèm</p>
-              <p className="mt-1 font-script text-2xl leading-snug">“{current.blessing}”</p>
+              <p className="mt-1 min-h-[2.75em] font-script text-2xl leading-snug">“{current.blessing}”</p>
             </div>
             <dl className="mt-7 grid max-w-sm gap-2 font-mono text-sm">
               {SCALES.map(([key, label]) => (
@@ -152,7 +157,7 @@ export default function PickDesign() {
                 </div>
               ))}
             </dl>
-            <p className="mt-5 text-lg">
+            <p className="mt-5 min-h-[3em] text-lg">
               <span className="font-bold">Hợp với:</span> {current.suits}
             </p>
           </div>

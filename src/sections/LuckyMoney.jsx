@@ -10,8 +10,9 @@ import { SECTIONS } from '../sections.js'
 import { themes, pickWish } from '../themes.js'
 import { MAX_NAME, cleanName, renderShareImage, slugify } from '../lib/share.js'
 import { isMobile } from '../lib/device.js'
+import { keepInView } from '../lib/scroll.js'
 import { THEME_BLOSSOM, drawPattern, loadCanvasFonts } from '../three/patterns.js'
-import { SECTION_IDS, getPose, stageCenter } from '../three/poses.js'
+import { SECTION_IDS, getPose, stageBox } from '../three/poses.js'
 
 const SHAKE_MS = 400
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -19,8 +20,18 @@ const mobile = isMobile()
 
 const ORDER = String(SECTIONS.findIndex((s) => s.id === 'nhan-li-xi')).padStart(2, '0')
 const LUCKY = SECTION_IDS.indexOf('nhan-li-xi')
-const desk = stageCenter(LUCKY, false)
+const desk = stageBox(LUCKY, false)
+const phone = stageBox(LUCKY, true)
 const STAGE = { '--sx-md': `${desk.left}svh`, '--sy-md': `${desk.top}svh` }
+const ANCHOR = {
+  ...STAGE,
+  '--sx': `${phone.left}svh`,
+  '--sy': `${phone.top}svh`,
+  '--sw': `${phone.width}svh`,
+  '--sh': `${phone.height}svh`,
+  '--sw-md': `${desk.width}svh`,
+  '--sh-md': `${desk.height}svh`,
+}
 const BASE = { '--sx-md': `${desk.left}svh`, '--sy-md': `${desk.top + getPose(LUCKY, false).scale * desk.unit * 1.1}svh` }
 const AT_STAGE = 'md:left-[calc(50%+var(--sx-md))] md:top-(--sy-md)'
 
@@ -197,7 +208,11 @@ function GiftForm({ theme, name, onName, chip, onChip, onSubmit }) {
 
 function WishCard({ gift, theme }) {
   const headingRef = useRef()
-  useEffect(() => headingRef.current?.focus(), [])
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true })
+    const id = setTimeout(() => keepInView(headingRef.current?.closest('[data-wish]')), reducedMotion ? 0 : 750)
+    return () => clearTimeout(id)
+  }, [])
 
   return (
     <div className={`relative z-20 mx-auto mb-8 w-full max-w-sm md:absolute md:mb-0 md:w-80 md:-translate-x-1/2 md:-translate-y-1/2 ${AT_STAGE}`} style={STAGE}>
@@ -206,6 +221,7 @@ function WishCard({ gift, theme }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
         aria-live="polite"
+        data-wish
         className="rounded-2xl border-2 border-muc bg-[#fff8ec] p-6 text-center text-muc shadow-[6px_6px_0_#1a1a1a]"
       >
         <p className="font-mono text-xs font-medium tracking-[0.25em] uppercase">Lì xì cho</p>
@@ -326,6 +342,12 @@ export default function LuckyMoney() {
         className="flex min-h-svh flex-col px-4 pt-[46svh] pb-32 md:grid md:grid-cols-12 md:items-center md:gap-8 md:px-16 md:pt-44 md:pb-24"
       >
         <NightScene />
+        <div
+          data-env-anchor
+          aria-hidden="true"
+          className="pointer-events-none absolute top-(--sy) left-[calc(50%+var(--sx))] h-(--sh) w-(--sw) -translate-1/2 md:top-(--sy-md) md:left-[calc(50%+var(--sx-md))] md:h-(--sh-md) md:w-(--sw-md)"
+          style={ANCHOR}
+        />
         <Sky burst={burst} originRef={cardRef} mobile={mobile} />
         <div
           aria-hidden="true"
@@ -342,7 +364,7 @@ export default function LuckyMoney() {
           <Steps current={step} />
           <div
             ref={cardRef}
-            className="relative mt-6 w-full rounded-3xl border-2 border-muc bg-theme p-6 text-ink shadow-[6px_6px_0_#1a1a1a] md:p-8"
+            className="relative mt-6 min-h-[22rem] w-full rounded-3xl border-2 border-muc bg-theme p-6 text-ink shadow-[6px_6px_0_#1a1a1a] md:p-8"
             style={{ '--bg': '#fff4e0', '--ink': '#1a1a1a' }}
           >
             {opened && gift ? (

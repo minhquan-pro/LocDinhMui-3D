@@ -50,7 +50,7 @@ export default function Photo({ item, index, onOpen, onFocus, className = '' }) 
         <p className="font-mono text-[0.7rem] font-medium tracking-[0.2em] text-son uppercase">
           {id} / {title}
         </p>
-        <p className="mt-1 text-sm leading-snug transition-opacity duration-300 lg:motion-safe:opacity-0 lg:motion-safe:group-hover:opacity-100 lg:motion-safe:group-focus-within:opacity-100">
+        <p className="mt-1 text-sm leading-snug lg:motion-safe:w-0 lg:motion-safe:min-w-full">
           {caption}
         </p>
       </figcaption>

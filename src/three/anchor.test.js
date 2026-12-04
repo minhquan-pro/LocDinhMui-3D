@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { screenToWorld, hoverOffset } from './anchor.js'
+import { screenToWorld, hoverOffset, fitEnvelope } from './anchor.js'
 
 const viewport = { width: 1440, height: 900 }
 const camera = { fov: 35, z: 6 }
@@ -46,5 +46,18 @@ describe('hoverOffset', () => {
 
   it('stays put when no time passes', () => {
     expect(hoverOffset([0.5, 0.5], [2, 2], 0)).toEqual([0.5, 0.5])
+  })
+})
+
+describe('fitEnvelope', () => {
+  const viewport = { width: 1000, height: 800 }
+  const camera = { fov: 35, z: 6 }
+  it('centres on the rect and fits the 1×2 envelope inside it', () => {
+    const { x, y, scale } = fitEnvelope({ left: 450, top: 300, width: 100, height: 200 }, viewport, camera)
+    expect(x).toBeCloseTo(0, 5)
+    expect(y).toBeCloseTo(0, 5)
+    const perPx = (2 * Math.tan((35 * Math.PI) / 360) * 6) / 800
+    expect(scale * 2 * 1.05).toBeLessThanOrEqual(200 * perPx + 1e-9)
+    expect(scale * 1.15).toBeLessThanOrEqual(100 * perPx + 1e-9)
   })
 })

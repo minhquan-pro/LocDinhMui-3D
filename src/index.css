@@ -43,6 +43,8 @@
 html {
   background-color: #fff4e0;
   color: #1a1a1a;
+  /* Lenis tự giữ vị trí cuộn; scroll anchoring của trình duyệt sẽ giật trang khi nội dung đổi chiều cao */
+  overflow-anchor: none;
 }
 
 body {
@@ -54,6 +56,37 @@ section[data-section] {
   background-color: var(--bg);
   color: var(--ink);
   transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+/* Chữ LỘC ở Hero: vệt sáng ánh kim lướt chậm qua từng chữ */
+.loc-chu {
+  background: linear-gradient(105deg, var(--hero-ink) 42%, color-mix(in oklab, var(--hero-ink) 30%, #fff1b8) 50%, var(--hero-ink) 58%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: loc-sang 7s ease-in-out infinite;
+}
+
+@keyframes loc-sang {
+  0%,
+  35% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loc-chu {
+    animation: none;
+  }
+}
+
+/* Thẻ Giao thừa vào giữa màn hình → trời đêm */
+#lich-tet.lich-dem {
+  --bg: #0f1b3d !important;
+  transition-duration: 0.9s;
 }
 
 #hero {

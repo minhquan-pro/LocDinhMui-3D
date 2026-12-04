@@ -13,7 +13,8 @@ const stats = [
 export default function YearOfGoat() {
   return (
     <Section id="nam-dinh-mui" className="flex min-h-svh flex-col px-4 pt-[44svh] pb-24 md:px-16 md:pt-40 md:pb-32">
-      <div data-anchor="goat" aria-hidden="true" className="pointer-events-none order-last mt-8 h-64 md:absolute md:right-[14%] md:bottom-[47%] md:mt-0 md:size-8" />
+      <div data-env-anchor aria-hidden="true" className="pointer-events-none absolute top-[6svh] left-1/2 h-[34svh] w-[18svh] -translate-x-1/2 md:top-[9%] md:right-[5%] md:left-auto md:h-[40%] md:w-[min(20%,22svh)] md:translate-x-0" />
+      <div data-anchor="goat" aria-hidden="true" className="pointer-events-none order-last mt-8 h-64 md:absolute md:right-[32%] md:bottom-[36%] md:mt-0 md:size-8" />
       <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-0 opacity-60 mix-blend-multiply" />
       <div className="relative z-20 grid flex-1 gap-10 md:grid-cols-2">
         <div>

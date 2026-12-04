@@ -7,7 +7,7 @@ import { themes } from '../themes.js'
 import { loadCanvasFonts } from './patterns.js'
 import { createCardTexture, createEnvelopeTextures, repaintCardTexture, repaintEnvelopeTextures } from './textures.js'
 import { envelopeState } from './envelopeState.js'
-import { hoverOffset, screenToWorld } from './anchor.js'
+import { envelopeTarget, hoverOffset, screenToWorld } from './anchor.js'
 import Sticker from './Sticker.jsx'
 import Orbiters from './Orbiters.jsx'
 
@@ -35,12 +35,13 @@ function flapShape() {
 const INTERACTIVE = 'a, button, input, select, textarea, label'
 
 function handleClick(e) {
-  if (e.nativeEvent.target.closest?.(INTERACTIVE)) return
+  if (envelopeState.fade < 0.5 || e.nativeEvent.target.closest?.(INTERACTIVE)) return
   e.stopPropagation()
   useStore.getState().nextTheme({ x: (e.pointer.x + 1) / 2, y: (e.pointer.y + 1) / 2 })
 }
 
 function setHover(on) {
+  if (on && envelopeState.fade < 0.5) return
   document.body.style.cursor = on ? 'pointer' : ''
   useStore.setState({ envelopeHover: on })
 }
@@ -52,6 +53,51 @@ function easeInOut(t) {
 function repaintAll(textures, card, theme) {
   repaintEnvelopeTextures(textures, theme)
   repaintCardTexture(card, theme)
+}
+
+// Bao chỉ nằm trong vùng neo [data-env-anchor] của section đang ở giữa màn hình; section không có neo thì bao mờ dần rồi ẩn.
+function followAnchor(group, f, size, camera, delta, reducedMotion) {
+  if (!group) return
+  const target = envelopeTarget(size, { fov: camera.fov, z: camera.position.z })
+  const el = target?.el ?? null
+  if (el !== f.el) {
+    f.el = el
+    f.fly = 0
+    f.snap = Boolean(el) && (f.fade < 0.05 || reducedMotion)
+  }
+  f.fly += delta
+  if (target) {
+    const { x, y, scale } = target
+    if (f.snap) {
+      group.position.set(x, y, 0)
+      group.scale.setScalar(scale)
+      f.snap = false
+    } else {
+      const k = f.fly < 1.2 ? 4 : 20
+      group.position.set(MathUtils.damp(group.position.x, x, k, delta), MathUtils.damp(group.position.y, y, k, delta), 0)
+      group.scale.setScalar(MathUtils.damp(group.scale.x, scale, k, delta))
+    }
+  }
+  f.fade = reducedMotion ? (el ? 1 : 0) : MathUtils.damp(f.fade, el ? 1 : 0, 7, delta)
+  if (f.fade < 0.002) f.fade = 0
+  if (f.fade > 0.998) f.fade = 1
+  envelopeState.fade = f.fade
+  group.visible = f.fade > 0
+  if (f.fade === f.shown) return
+  f.shown = f.fade
+  group.traverse((o) => {
+    for (const m of [o.material].flat()) {
+      if (!m) continue
+      m.userData.baseOpacity ??= m.opacity
+      m.userData.baseTransparent ??= m.transparent
+      m.opacity = m.userData.baseOpacity * f.fade
+      const transparent = m.userData.baseTransparent || f.fade < 1
+      if (m.transparent !== transparent) {
+        m.transparent = transparent
+        m.needsUpdate = true
+      }
+    }
+  })
 }
 
 export default function Envelope({ ref, reducedMotion = false, ...props }) {
@@ -67,7 +113,7 @@ export default function Envelope({ ref, reducedMotion = false, ...props }) {
   const swayRef = useRef()
   const flapRef = useRef()
   const cardRef = useRef()
-  const materials = useRef([])
+  const follow = useRef({ el: null, fade: 0, fly: 0, shown: -1 })
   const progress = useRef(0)
   const offsetRef = useRef()
   const offset = useRef([0, 0])
@@ -91,15 +137,8 @@ export default function Envelope({ ref, reducedMotion = false, ...props }) {
     else flip.current = 0
   }, [themeIndex, reducedMotion])
 
-  useEffect(() => {
-    if (!reducedMotion) return
-    const list = []
-    swayRef.current.traverse((o) => o.material && list.push(o.material))
-    list.forEach((m) => (m.transparent = true))
-    materials.current = list
-  }, [reducedMotion])
-
   useFrame(({ clock, pointer }, delta) => {
+    followAnchor(ref.current, follow.current, size, camera, delta, reducedMotion)
     if (flip.current < 1) {
       const before = flip.current
       flip.current = Math.min(1, before + delta / FLIP_TIME)
@@ -128,7 +167,6 @@ export default function Envelope({ ref, reducedMotion = false, ...props }) {
     const p = progress.current
     flapRef.current.rotation.x = Math.min(1, p * 1.6) * FLAP_OPEN
     cardRef.current.position.y = CARD_REST + (opened ? 0 : (Math.max(0, p - 0.3) / 0.7) * CARD_OUT)
-    for (const m of materials.current) m.opacity = envelopeState.fade
     if (!reducedMotion) {
       const t = clock.elapsedTime
       tilt.current = [MathUtils.damp(tilt.current[0], pointer.x * 0.3, 4, delta), MathUtils.damp(tilt.current[1], -pointer.y * 0.15, 4, delta)]
