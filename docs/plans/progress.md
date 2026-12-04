@@ -176,3 +176,12 @@ Pick bg: Ruling: nền section Chọn mẫu theo màu bao — Đỏ Phúc nền 
 - Final: minor (deferred): đổi cỡ cửa sổ qua mốc 1024px sau khi trang đã tải → thời lượng tween của bao lì xì (tính từ offsetTop lúc mount) không cập nhật — lỗi có từ trước với mọi section, gallery dài làm lệch rõ hơn.
 - Final: minor (deferred): khi lightbox mở, PageDown/Space vẫn cuộn nền.
 - T5: complete (no commits, tests: npm test → 159/159 passed; build ok; ảnh nghiệm thu docs/screenshots/khoanh-khac-*.png; 0 lỗi console, 0px tràn ngang)
+
+## Ảnh Lịch Tết (docs/plans/2026-12-04-lich-tet-anh.md)
+- A1: Ruling: ảnh thay icon SVG ở 7 mốc; mốc 1 giữ ô cá chép (3D/SVG) đặt tuyệt đối góc trên phải ảnh, trùng tâm lỗ khoét cũ. File ảnh dùng chung `public/gallery/` với tiền tố `lich-` để tái dùng `srcSet`.
+- A1: Ruling: desktop ghim, khung ảnh cao `min(20rem,36svh)` + `object-position` theo từng ảnh; mobile đúng 4:5.
+- A1: complete (no commits, tests: npm test → 187/187 passed; build ok; 48 file ảnh lich-* trong dist; chưa chụp ảnh nghiệm thu)
+- A2: xoá 7 icon SVG không dùng (giữ CaChep) và CSS lich-khoi/lich-phao (tests: 187/187; build ok)
+- A3: thẻ mốc cao bằng nhau khi ghim (ol items-stretch, li flex-col, article flex-1); thêm dây treo vàng từ chấm mốc xuống lỗ xỏ dây trên thẻ (dọc trên desktop ghim, ngang trên mobile) (tests: 190/190; build ok)
+- A4: thẻ mốc đung đưa nhẹ quanh chấm treo (±0.8°, 5.2s, lệch pha 1.3s/thẻ), chỉ desktop + motion-safe; dây xoay cùng thẻ (tests: 190/190; build ok)
+- A5: lắc rõ hơn: ±1.4°, 4.2s

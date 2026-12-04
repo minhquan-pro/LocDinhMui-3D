@@ -1,3 +1,13 @@
+const pexels = (author, handle) => ({ author, authorUrl: `https://www.pexels.com/@${handle}/` })
+const FELIX = pexels('Felix Schickel', 'felix-schickel-2151168240')
+const KHANG = pexels('Nguyen Truong Khang', 'mazic')
+const GIANG = pexels('Nguyen Giang', 'nguyen-giang-2011500369')
+const HOACH = pexels('Hoach Le Dinh', 'hoach-le-dinh-1757049620')
+const TIEN = pexels('Võ Văn Tiến', 'vo-van-ti-n-2037497312')
+const SERG = pexels('Serg Alesenko', 'sergk1')
+const BUI = pexels('Phạm Bùi', 'ph-m-bui-748469960')
+const SON = pexels('HONG SON', 'hson')
+
 export const LICH_TET = [
   {
     id: 'ong-tao',
@@ -5,8 +15,16 @@ export const LICH_TET = [
     solar: '30/1',
     lunar: '23 tháng Chạp',
     title: 'Ông Công ông Táo',
-    custom: 'Thả cá chép ra sông hồ để ông Táo cưỡi về trời, kể chuyện bếp núc cả năm của nhà mình.',
+    custom: '23 tháng Chạp: lau dọn bàn thờ, tiễn ông Táo cưỡi cá chép về trời.',
     art: 'ca-chep',
+    photo: {
+      ...FELIX,
+      alt: 'Người phụ nữ áo đỏ lau dọn, trang trí bàn thờ ngày cuối năm',
+      pexelsUrl: 'https://www.pexels.com/photo/woman-arranging-vietnamese-indoor-altar-39270897/',
+      src: '39270897.jpg',
+      crop: { aspect: '4/5' },
+      position: '50% 50%',
+    },
   },
   {
     id: 'tat-nien',
@@ -16,6 +34,14 @@ export const LICH_TET = [
     title: 'Tất niên',
     custom: 'Bữa cơm cuối năm đủ mặt cả nhà, thắp nén hương mời ông bà về ăn Tết cùng con cháu.',
     art: 'mam-com',
+    photo: {
+      ...KHANG,
+      alt: 'Mâm cơm tất niên trên bàn tròn gỗ trong nhà',
+      pexelsUrl: 'https://www.pexels.com/photo/vietnamese-lunar-new-year-family-feast-setup-36126352/',
+      src: '36126352.jpg',
+      crop: { aspect: '4/5', focusX: 0.5 },
+      position: '50% 60%',
+    },
   },
   {
     id: 'giao-thua',
@@ -25,6 +51,14 @@ export const LICH_TET = [
     title: 'Giao thừa',
     custom: 'Đúng nửa đêm cả nhà cúng trời đất, tiễn năm cũ, đón năm mới và ngẩng lên xem pháo hoa.',
     art: 'phao-hoa',
+    photo: {
+      ...GIANG,
+      alt: 'Pháo hoa trên chùa Tam Chúc lúc giao thừa',
+      pexelsUrl: 'https://www.pexels.com/photo/spectacular-fireworks-over-a-pagoda-in-tam-chuc-vietnam-30640610/',
+      src: '30640610.jpg',
+      crop: { aspect: '4/5' },
+      position: '50% 50%',
+    },
   },
   {
     id: 'mung-1',
@@ -34,6 +68,14 @@ export const LICH_TET = [
     title: 'Mùng 1 · Tết cha',
     custom: 'Về họ nội chúc Tết. Người xông đất bước qua cửa đầu tiên, mở hàng cho cả năm.',
     art: 'nha-noi',
+    photo: {
+      ...HOACH,
+      alt: 'Gia đình ba thế hệ quây quần dưới cây đào ngày Tết',
+      pexelsUrl: 'https://www.pexels.com/photo/tet-holiday-in-vietnam-28119908/',
+      src: '28119908.jpg',
+      crop: { aspect: '4/5', focusX: 0.6 },
+      position: '50% 70%',
+    },
   },
   {
     id: 'mung-2',
@@ -43,6 +85,14 @@ export const LICH_TET = [
     title: 'Mùng 2 · Tết mẹ',
     custom: 'Sang họ ngoại chúc Tết ông bà, nghe kể chuyện ngày xưa và nhận thêm một vòng lì xì.',
     art: 'nha-ngoai',
+    photo: {
+      ...TIEN,
+      alt: 'Bà và cháu gái mặc áo dài bên nhau',
+      pexelsUrl: 'https://www.pexels.com/photo/vietnamese-generations-grandmother-and-granddaughter-in-ao-dai-29325208/',
+      src: '29325208.jpg',
+      crop: { aspect: '4/5', focusY: 0.4 },
+      position: '50% 15%',
+    },
   },
   {
     id: 'mung-3',
@@ -52,6 +102,14 @@ export const LICH_TET = [
     title: 'Mùng 3 · Tết thầy',
     custom: 'Ghé thăm thầy cô cũ, mang theo lời cảm ơn và một câu chúc thật lòng.',
     art: 'thay',
+    photo: {
+      ...SERG,
+      alt: 'Ông đồ viết chữ thư pháp ngày Tết',
+      pexelsUrl: 'https://www.pexels.com/photo/a-man-painting-15444448/',
+      src: '15444448.jpg',
+      crop: { aspect: '4/5' },
+      position: '50% 70%',
+    },
   },
   {
     id: 'than-tai',
@@ -61,6 +119,14 @@ export const LICH_TET = [
     title: 'Vía Thần Tài',
     custom: 'Cúng Thần Tài, mua chút vàng lấy may, mong cả năm làm ăn suôn sẻ.',
     art: 'than-tai',
+    photo: {
+      ...BUI,
+      alt: 'Nhẫn vàng đặt trên tiền Việt Nam, lấy may ngày vía Thần Tài',
+      pexelsUrl: 'https://www.pexels.com/photo/vietnamese-gold-rings-on-currency-display-38765162/',
+      src: '38765162.jpg',
+      crop: { aspect: '4/5', focusX: 0.55 },
+      position: '50% 50%',
+    },
   },
   {
     id: 'ram-thang-gieng',
@@ -70,5 +136,13 @@ export const LICH_TET = [
     title: 'Rằm tháng Giêng',
     custom: 'Rằm lớn nhất năm. Đi lễ chùa cầu bình an, rồi khép lại mùa Tết thật trọn vẹn.',
     art: 'ram',
+    photo: {
+      ...SON,
+      alt: 'Hai người quỳ lễ cầu an trong chùa',
+      pexelsUrl: 'https://www.pexels.com/photo/two-women-kneeling-in-a-temple-20467168/',
+      src: '20467168.jpg',
+      crop: { aspect: '4/5' },
+      position: '50% 65%',
+    },
   },
 ]

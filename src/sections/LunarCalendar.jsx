@@ -4,10 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import Section from '../components/Section.jsx'
 import SectionLabel from '../components/SectionLabel.jsx'
-import { LICH_ICONS } from '../components/lich/LichIcons.jsx'
+import { CaChep } from '../components/lich/LichIcons.jsx'
 import { LICH_TET } from '../data/lichTet.js'
+import IMAGES from '../data/lich-images.json'
 import { SECTIONS } from '../sections.js'
-import { scrollForIndex } from '../lib/gallery.js'
+import { scrollForIndex, srcSet } from '../lib/gallery.js'
 import { todayPosition, upcomingIndex, vnDateKey } from '../lib/lichTet.js'
 import { scrollToY } from '../lib/scroll.js'
 import { hasWebGL } from '../lib/device.js'
@@ -17,6 +18,42 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 const PIN_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
 const webgl = hasWebGL()
 const ORDER = String(SECTIONS.findIndex((s) => s.id === 'lich-tet')).padStart(2, '0')
+const PHOTO_SIZES = '(min-width: 1024px) 16rem, calc(100vw - 7rem)'
+
+function MilestonePhoto({ id, photo }) {
+  const key = `lich-${id}`
+  const img = IMAGES[key]
+  return (
+    <figure>
+      <div
+        className="aspect-[4/5] overflow-hidden rounded-2xl border-2 border-muc bg-cover bg-center lg:motion-safe:aspect-auto lg:motion-safe:h-[min(20rem,36svh)]"
+        style={{ backgroundImage: `url(${img.lqip})` }}
+      >
+        <picture>
+          <source type="image/avif" srcSet={srcSet(key, 'avif', img.widths)} sizes={PHOTO_SIZES} />
+          <source type="image/webp" srcSet={srcSet(key, 'webp', img.widths)} sizes={PHOTO_SIZES} />
+          <img
+            src={`/gallery/${key}-640.webp`}
+            width={img.w}
+            height={img.h}
+            alt={photo.alt}
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+            style={{ objectPosition: photo.position }}
+          />
+        </picture>
+      </div>
+      <figcaption className="mt-2 font-mono text-[0.65rem] tracking-wide text-muc/70">
+        Ảnh:{' '}
+        <a href={photo.pexelsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-son">
+          {photo.author}
+        </a>{' '}
+        / Pexels
+      </figcaption>
+    </figure>
+  )
+}
 
 function shortDate(key) {
   const [, m, d] = key.split('-')
@@ -37,40 +74,56 @@ function TodayMarker({ label }) {
   )
 }
 
-function Milestone({ m, state }) {
-  const Icon = LICH_ICONS[m.art]
-  const carp = m.art === 'ca-chep' && webgl
+function Milestone({ m, index, state }) {
+  const isCarp = m.art === 'ca-chep'
+  const carp = isCarp && webgl
   return (
     <li
       data-milestone={m.id}
-      className={`relative pl-8 lg:motion-safe:w-[19rem] lg:motion-safe:shrink-0 lg:motion-safe:pt-10 lg:motion-safe:pl-0 ${state === 'past' ? 'opacity-60' : ''}`}
+      className={`relative pl-8 lg:motion-safe:flex lg:motion-safe:w-[19rem] lg:motion-safe:shrink-0 lg:motion-safe:flex-col lg:motion-safe:pt-10 lg:motion-safe:pl-0 ${state === 'past' ? 'opacity-60' : ''}`}
     >
       <span
         aria-hidden="true"
-        className={`absolute top-8 -left-[0.7rem] size-5 rounded-full border-2 border-giay lg:motion-safe:-top-[0.7rem] lg:motion-safe:left-8 ${state === 'next' ? 'bg-nhu' : 'bg-[#1f4d2b]'}`}
+        className={`absolute top-8 -left-[0.7rem] size-5 rounded-full border-2 border-giay lg:motion-safe:-top-[0.7rem] lg:motion-safe:left-8 ${state === 'next' ? 'bg-nhu' : 'bg-theme'}`}
       />
-      <article
-        className={`hard-shadow relative rounded-3xl bg-giay p-5 text-muc md:p-6 ${state === 'next' ? 'border-4 border-nhu' : 'border-2 border-muc'} ${carp ? '[--hx:calc(100%-3.5rem)] [--hy:3.5rem] [mask-image:radial-gradient(circle_at_var(--hx)_var(--hy),transparent_2.6rem,#000_calc(2.6rem+1px))] md:[--hx:calc(100%-3.75rem)] md:[--hy:3.75rem]' : ''}`}
+      <div
+        className="lich-du relative lg:motion-safe:flex lg:motion-safe:flex-1 lg:motion-safe:flex-col"
+        style={{ animationDelay: `${-index * 1.3}s` }}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div>
+        <span
+          aria-hidden="true"
+          className="absolute top-[2.55rem] -left-8 h-0.5 w-8 bg-nhu lg:motion-safe:-top-10 lg:motion-safe:left-[2.55rem] lg:motion-safe:h-10 lg:motion-safe:w-0.5"
+        />
+        <article
+          className={`hard-shadow relative rounded-3xl bg-giay p-5 text-muc md:p-6 lg:motion-safe:flex-1 ${state === 'next' ? 'border-4 border-nhu' : 'border-2 border-muc'} ${carp ? '[--hx:calc(100%-3.5rem)] [--hy:3.5rem] [mask-image:radial-gradient(circle_at_var(--hx)_var(--hy),transparent_2.6rem,#000_calc(2.6rem+1px))] md:[--hx:calc(100%-3.75rem)] md:[--hy:3.75rem]' : ''}`}
+        >
+          <span
+            aria-hidden="true"
+            className="absolute top-[2.2rem] left-1.5 size-3 rounded-full border-2 border-muc bg-theme lg:motion-safe:top-1.5 lg:motion-safe:left-[2.2rem]"
+          />
+          <MilestonePhoto id={m.id} photo={m.photo} />
+          {isCarp && (
+            <div className="absolute top-5 right-5 grid size-[4.5rem] place-items-center text-son md:top-6 md:right-6">
+              {carp ? (
+                <div data-anchor="lich-ca-chep" aria-hidden="true" className="size-full" />
+              ) : (
+                <span className="grid size-full place-items-center rounded-full border-2 border-muc bg-giay">
+                  <CaChep />
+                </span>
+              )}
+            </div>
+          )}
+          <div className="mt-4">
             {state === 'next' && (
               <p className="mb-2 inline-block rounded-full bg-son px-2.5 py-0.5 font-mono text-[0.65rem] font-medium tracking-[0.2em] text-giay">SẮP TỚI</p>
             )}
             <p className="font-display text-4xl leading-none font-extrabold tracking-tight md:text-5xl">{m.solar}</p>
             <p className="mt-2 font-mono text-xs font-medium tracking-[0.2em] text-son uppercase">{m.lunar}</p>
           </div>
-          <div className="relative grid size-[4.5rem] shrink-0 place-items-center text-son">
-            {carp ? (
-              <div data-anchor="lich-ca-chep" aria-hidden="true" className="size-full" />
-            ) : (
-              <Icon />
-            )}
-          </div>
-        </div>
-        <h3 className="mt-4 font-display text-2xl font-extrabold tracking-tight">{m.title}</h3>
-        <p className="mt-2 leading-relaxed">{m.custom}</p>
-      </article>
+          <h3 className="mt-4 font-display text-2xl font-extrabold tracking-tight">{m.title}</h3>
+          <p className="mt-2 leading-relaxed">{m.custom}</p>
+        </article>
+      </div>
     </li>
   )
 }
@@ -142,7 +195,7 @@ export default function LunarCalendar() {
     { scope: sectionRef },
   )
 
-  const items = LICH_TET.map((m) => <Milestone key={m.id} m={m} state={stateOf(m)} />)
+  const items = LICH_TET.map((m, i) => <Milestone key={m.id} m={m} index={i} state={stateOf(m)} />)
   items.splice(marker, 0, <TodayMarker key="today" label={shortDate(today)} />)
 
   return (
@@ -167,7 +220,7 @@ export default function LunarCalendar() {
                 Tới hôm nay <span aria-hidden="true">→</span>
               </button>
             </div>
-            <ol className="relative mt-14 grid gap-10 border-l-2 border-dashed border-giay/50 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:items-start lg:motion-safe:gap-14 lg:motion-safe:border-t-2 lg:motion-safe:border-l-0">
+            <ol className="relative mt-14 grid gap-10 border-l-2 border-dashed border-giay/50 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:items-stretch lg:motion-safe:gap-14 lg:motion-safe:border-t-2 lg:motion-safe:border-l-0">
               {items}
             </ol>
           </div>

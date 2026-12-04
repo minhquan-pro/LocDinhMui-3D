@@ -4,11 +4,16 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { GALLERY } from '../src/data/gallery.js'
+import { LICH_TET } from '../src/data/lichTet.js'
 
 const WIDTHS = [640, 1280, 1920]
-const srcDir = process.argv[2]
-if (!srcDir) {
-  console.error('usage: node scripts/gallery-images.mjs <source-dir>')
+const [srcDir, set = 'gallery'] = process.argv.slice(2)
+const SETS = {
+  gallery: { items: GALLERY, json: 'gallery-images.json' },
+  lich: { items: LICH_TET.map((m) => ({ id: `lich-${m.id}`, ...m.photo })), json: 'lich-images.json' },
+}
+if (!srcDir || !SETS[set]) {
+  console.error('usage: node scripts/gallery-images.mjs <source-dir> [gallery|lich]')
   process.exit(1)
 }
 
@@ -42,7 +47,7 @@ assert.deepEqual(cropBox({ w: 6000, h: 4000 }, { aspect: '1/1' }), { cw: 4000, c
 assert.deepEqual(cropBox({ w: 3000, h: 4500 }, { aspect: '3/4', focusY: 1 }), { cw: 3000, ch: 4000, x: 0, y: 500 })
 
 const images = {}
-for (const item of GALLERY) {
+for (const item of SETS[set].items) {
   const file = join(srcDir, item.src)
   const { cw, ch, x, y } = cropBox(probe(file), item.crop)
   const crop = `crop=${cw}:${ch}:${x}:${y}`
@@ -67,5 +72,5 @@ for (const item of GALLERY) {
   console.log(item.id, `${cw}x${ch}`, widths.join(','))
 }
 
-writeFileSync(join(root, 'src/data/gallery-images.json'), JSON.stringify(images, null, 2) + '\n')
+writeFileSync(join(root, 'src/data', SETS[set].json), JSON.stringify(images, null, 2) + '\n')
 rmSync(tmp, { recursive: true })

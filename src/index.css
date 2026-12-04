@@ -237,39 +237,18 @@ html.custom-cursor textarea {
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .lich-khoi {
-    animation: lich-khoi 2.4s ease-out infinite;
-  }
-  .lich-phao {
-    animation: lich-phao 2.1s ease-out infinite;
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .lich-du {
+    transform-origin: 2.625rem -2.5rem;
+    animation: lich-du 4.2s ease-in-out infinite alternate;
   }
 }
 
-@keyframes lich-khoi {
+@keyframes lich-du {
   from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  40% {
-    opacity: 1;
+    rotate: -1.4deg;
   }
   to {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes lich-phao {
-  from {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  30% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.15);
+    rotate: 1.4deg;
   }
 }
