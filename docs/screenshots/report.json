@@ -1,0 +1,108 @@
+{
+  "desktop": {
+    "webgl": true,
+    "fonts": {
+      "800 40px \"Bricolage Grotesque Variable\"": true,
+      "400 16px \"Be Vietnam Pro\"": true,
+      "500 12px \"JetBrains Mono\"": true,
+      "700 40px \"Dancing Script\"": true
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "layout": "split-hero",
+        "bg": "#ffd23f"
+      },
+      {
+        "id": "nam-dinh-mui",
+        "layout": "split-text",
+        "bg": "#fff4e0"
+      },
+      {
+        "id": "phong-tuc",
+        "layout": "grid",
+        "bg": "#c8102e"
+      },
+      {
+        "id": "chon-mau",
+        "layout": "showcase",
+        "bg": "#8e1116"
+      },
+      {
+        "id": "nhan-li-xi",
+        "layout": "card",
+        "bg": "#0f1b3d"
+      },
+      {
+        "id": "hoi-dap",
+        "layout": "accordion",
+        "bg": "#ffe3ea"
+      },
+      {
+        "id": "dem-nguoc",
+        "layout": "countdown",
+        "bg": "#7a0f14"
+      }
+    ],
+    "conflicts": [],
+    "overflowX": 0,
+    "fps": {
+      "avg": 25,
+      "worstFrameMs": 200
+    },
+    "errors": []
+  },
+  "mobile": {
+    "webgl": true,
+    "fonts": {
+      "800 40px \"Bricolage Grotesque Variable\"": true,
+      "400 16px \"Be Vietnam Pro\"": true,
+      "500 12px \"JetBrains Mono\"": true,
+      "700 40px \"Dancing Script\"": true
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "layout": "split-hero",
+        "bg": "#ffd23f"
+      },
+      {
+        "id": "nam-dinh-mui",
+        "layout": "split-text",
+        "bg": "#fff4e0"
+      },
+      {
+        "id": "phong-tuc",
+        "layout": "grid",
+        "bg": "#c8102e"
+      },
+      {
+        "id": "chon-mau",
+        "layout": "showcase",
+        "bg": "#8e1116"
+      },
+      {
+        "id": "nhan-li-xi",
+        "layout": "card",
+        "bg": "#0f1b3d"
+      },
+      {
+        "id": "hoi-dap",
+        "layout": "accordion",
+        "bg": "#ffe3ea"
+      },
+      {
+        "id": "dem-nguoc",
+        "layout": "countdown",
+        "bg": "#7a0f14"
+      }
+    ],
+    "conflicts": [],
+    "overflowX": 0,
+    "fps": {
+      "avg": 46,
+      "worstFrameMs": 50
+    },
+    "errors": []
+  }
+}

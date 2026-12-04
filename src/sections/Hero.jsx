@@ -1,0 +1,145 @@
+import { useRef } from "react";
+import { motion, MotionConfig } from "framer-motion";
+import Section from "../components/Section.jsx";
+import { useStore } from "../store.js";
+import { themes } from "../themes.js";
+import { centerOf } from "../lib/screen.js";
+
+export default function Hero() {
+  const themeIndex = useStore((s) => s.themeIndex);
+  const setTheme = useStore((s) => s.setTheme);
+  const groupRef = useRef();
+
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
+      e.key
+    ];
+    if (!step) return;
+    e.preventDefault();
+    const buttons = groupRef.current.children;
+    const i = (themeIndex + step + themes.length) % themes.length;
+    setTheme(i, centerOf(buttons[i]));
+    buttons[useStore.getState().themeIndex].focus();
+  };
+
+  return (
+    <Section
+      id="hero"
+      showLabel={false}
+      className="flex min-h-svh flex-col overflow-hidden pb-12 md:pb-20"
+    >
+      <div
+        aria-hidden="true"
+        className="sunburst top-[38%] left-1/2 md:left-[70%] md:top-1/2"
+      />
+      <p
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[14%] left-1/2 z-0 -translate-x-1/2 font-display text-[clamp(9rem,42vw,30rem)] leading-none md:text-[clamp(8rem,calc((70vw_-_33rem)_*_1.12),30rem)] font-extrabold select-none md:top-1/2 md:left-[70%] md:-translate-y-1/2"
+      >
+        LỘC
+      </p>
+      <div
+        data-anchor="hero-blossom"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[13%] left-[3%] size-8 md:top-[16%] md:left-[6%]"
+      />
+      <div
+        data-anchor="hero-lanterns"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[9%] right-[8%] hidden size-8 md:block"
+      />
+      <div
+        data-anchor="hero-coins"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[28%] left-1/2 size-8 md:top-[46%] md:left-[70%]"
+      />
+
+      <div className="relative z-20 flex flex-1 flex-col justify-end px-4 pt-[48svh] md:justify-center md:px-16 md:pt-28">
+        <p className="self-start rounded-full bg-[var(--hero-bg)] px-3 py-1 font-mono text-xs font-medium tracking-[0.25em] uppercase">
+          Xuân Đinh Mùi / 2027
+        </p>
+        <h1 className="mt-4 max-w-xl font-display text-5xl leading-[0.95] font-extrabold tracking-tight text-balance md:text-7xl">
+          Tết này trao lộc, Mở trọn niềm vui.
+        </h1>
+        <p className="mt-6 max-w-md text-base leading-relaxed md:text-lg">
+          Một chiếc phong bao đỏ thắm thay lời chúc vạn sự như ý đầu xuân. Cùng
+          dạo một vòng xem phong tục Tết, chọn mẫu bao hợp ý và gieo một quẻ
+          chúc may mắn gửi tới người thân yêu nhé!
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a
+            href="#nhan-li-xi"
+            className="hard-shadow inline-flex min-h-12 items-center rounded-full border-2 border-current bg-(--hero-ink) px-7 font-bold text-(--hero-bg) transition-colors duration-700"
+          >
+            Nhận lì xì
+          </a>
+          <a
+            href="#chon-mau"
+            className="inline-flex min-h-12 items-center rounded-full border-2 border-current px-7 font-bold transition-colors hover:bg-(--hero-ink) hover:text-(--hero-bg)"
+          >
+            Xem các mẫu bao
+          </a>
+        </div>
+      </div>
+
+      <div className="relative z-20 mt-10 flex flex-col items-start px-4 sm:items-end md:px-16">
+        <p className="mb-2 font-mono text-[11px] tracking-[0.14em] uppercase max-sm:hidden">
+          Chọn mẫu bao / hoặc chạm vào bao
+        </p>
+        <p aria-hidden="true" className="mb-2 text-sm font-semibold sm:hidden">
+          {themes[themeIndex].name}
+        </p>
+        <MotionConfig reducedMotion="user">
+          <div
+            ref={groupRef}
+            role="radiogroup"
+            aria-label="Chọn mẫu bao"
+            onKeyDown={onKeyDown}
+            className="inline-flex gap-1 rounded-full border border-black/10 bg-giay/90 p-1 shadow-[0_2px_12px_rgba(0,0,0,0.08)] backdrop-blur"
+          >
+            {themes.map((t, i) => {
+              const checked = i === themeIndex;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={checked}
+                  tabIndex={checked ? 0 : -1}
+                  onClick={(e) => setTheme(i, centerOf(e.currentTarget))}
+                  className="relative flex size-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium whitespace-nowrap text-muc/60 transition-colors hover:text-muc focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muc aria-checked:font-semibold aria-checked:text-muc sm:size-auto sm:px-3.5 sm:py-2"
+                >
+                  {checked && (
+                    <motion.span
+                      layoutId="theme-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0"
+                      style={{
+                        borderRadius: 9999,
+                        backgroundColor: `${t.swatch}26`,
+                        boxShadow: `inset 0 0 0 1.5px ${t.swatch}`,
+                      }}
+                    />
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="relative size-7 shrink-0 rounded-full sm:size-2.5"
+                    style={{
+                      backgroundColor: t.swatch,
+                      boxShadow: `0 0 0 3px ${t.swatch}33`,
+                    }}
+                  />
+                  <span className="relative max-sm:sr-only">{t.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </MotionConfig>
+      </div>
+    </Section>
+  );
+}
