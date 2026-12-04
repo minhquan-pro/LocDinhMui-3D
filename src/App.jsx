@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import gsap from 'gsap'
@@ -62,6 +63,7 @@ export default function App() {
   const mainRef = useRef()
   return (
     <main ref={mainRef} className="relative font-sans">
+      <Analytics />
       <Cursor />
       <InAppBanner />
       <MusicToggle />
