@@ -79,7 +79,7 @@ export default function Splash() {
           animate={{ opacity: opened ? 0 : 1 }}
           transition={{ delay: opened ? 1.2 : 0, duration: 0.6 }}
         >
-          <Sky burst={opened ? 1 : 0} originRef={btnRef} />
+          <Sky burst={opened ? 1 : 0} originRef={btnRef} sound />
         </motion.div>
 
         <motion.div

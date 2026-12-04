@@ -7,7 +7,7 @@ const flagged = (key) => SECTION_IDS.filter((_, i) => getPose(i, false)[key])
 
 describe('poses', () => {
   it('has one pose per section in page order', () => {
-    expect(SECTION_IDS).toEqual(['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'chon-mau', 'nhan-li-xi', 'hoi-dap', 'dem-nguoc'])
+    expect(SECTION_IDS).toEqual(['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'mam-ngu-qua', 'chon-mau', 'nhan-li-xi', 'gieo-que', 'dem-nguoc'])
     SECTION_IDS.forEach((_, i) => expect(getPose(i, false)).toBeTruthy())
   })
 
@@ -68,11 +68,7 @@ describe('poses', () => {
     }
   })
 
-  it('parks the envelope in the empty left column of the FAQ on desktop', () => {
-    expect(getPose(at('hoi-dap'), false).position[0]).toBeLessThan(-1.5)
-  })
-
-  it.each(['lich-tet', 'khoanh-khac'])('parks the envelope small in the top-right corner of %s and holds it', (id) => {
+  it.each(['lich-tet', 'khoanh-khac', 'mam-ngu-qua', 'gieo-que'])('parks the envelope small in the top-right corner of %s and holds it', (id) => {
     const gallery = at(id)
     const { position, scale } = getPose(gallery, false)
     expect(position[0]).toBeGreaterThan(2.5)

@@ -13,6 +13,8 @@ import PeekEnvelopes from './PeekEnvelopes.jsx'
 import GalleryBanh from './GalleryBanh.jsx'
 import CustomsBanh from './CustomsBanh.jsx'
 import BanhChung from './BanhChung.jsx'
+import Carp from './Carp.jsx'
+import QueTube from './QueTube.jsx'
 
 export default function Scene({ reducedMotion, mobile }) {
   const envelopeRef = useRef()
@@ -43,12 +45,13 @@ export default function Scene({ reducedMotion, mobile }) {
       </CandyTray>
       {!mobile && <PeekEnvelopes />}
       <BlossomBranch kind="dao" anchor="hero-blossom" scale={mobile ? 0.55 : 1} reducedMotion={reducedMotion} />
-      <BlossomBranch kind="dao" anchor="customs-dao" scale={mobile ? 0.6 : 0.85} reducedMotion={reducedMotion} />
       {!mobile && <Coins anchor="hero-coins" reducedMotion={reducedMotion} />}
       {!mobile && <Lanterns anchor="hero-lanterns" reducedMotion={reducedMotion} />}
       {!mobile && <Couplets reducedMotion={reducedMotion} />}
       <GalleryBanh mobile={mobile} reducedMotion={reducedMotion} />
       <CustomsBanh mobile={mobile} reducedMotion={reducedMotion} />
+      <Carp reducedMotion={reducedMotion} />
+      <QueTube reducedMotion={reducedMotion} />
       <Goat anchor="goat" reducedMotion={reducedMotion} mobile={mobile} />
       {!reducedMotion && <Petals count={mobile ? 40 : 120} />}
     </>

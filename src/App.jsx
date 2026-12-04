@@ -11,10 +11,11 @@ import YearOfGoat from './sections/YearOfGoat.jsx'
 import LunarCalendar from './sections/LunarCalendar.jsx'
 import Customs from './sections/Customs.jsx'
 import Moments from './sections/Moments.jsx'
+import MamNguQua from './sections/MamNguQua.jsx'
 import PickDesign from './sections/PickDesign.jsx'
 import LuckyMoney from './sections/LuckyMoney.jsx'
+import Fortune from './sections/Fortune.jsx'
 import Countdown from './sections/Countdown.jsx'
-import Faq from './sections/Faq.jsx'
 import Cursor from './components/Cursor.jsx'
 import InAppBanner from './components/InAppBanner.jsx'
 import MusicToggle from './components/MusicToggle.jsx'
@@ -80,9 +81,10 @@ export default function App() {
       <LunarCalendar />
       <Customs />
       <Moments />
+      <MamNguQua />
       <PickDesign />
       <LuckyMoney />
-      <Faq />
+      <Fortune />
       <Countdown />
     </main>
   )

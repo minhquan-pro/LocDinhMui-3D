@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, Object3D } from 'three'
+import Platter from './Platter.jsx'
 
 const COMPARTMENTS = 8
 const PER_COMPARTMENT = 6
@@ -52,14 +53,7 @@ export default function CandyTray({ ref, children }) {
 
   return (
     <group ref={ref} position={[0, -4.5, 0]}>
-      <mesh>
-        <cylinderGeometry args={[1.1, 1.0, 0.14, COMPARTMENTS]} />
-        <meshStandardMaterial color="#8b1414" roughness={0.3} metalness={0.1} />
-      </mesh>
-      <mesh position={[0, 0.07, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.08, 0.035, 8, 48]} />
-        <meshStandardMaterial color="#e8b84a" roughness={0.25} metalness={1} />
-      </mesh>
+      <Platter sides={COMPARTMENTS} />
       <mesh position={[0, 0.1, 0]}>
         <cylinderGeometry args={[0.3, 0.3, 0.08, 24, 1, true]} />
         <meshStandardMaterial color="#e8b84a" roughness={0.25} metalness={1} side={2} />

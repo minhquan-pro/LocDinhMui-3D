@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { themes } from './themes.js'
+import { drawQue } from './lib/que.js'
 
 const CENTER = { x: 0.5, y: 0.5 }
 
@@ -11,6 +12,8 @@ export const useStore = create((set, get) => ({
   opened: false,
   opening: false,
   envelopeHover: false,
+  queShake: 0,
+  queId: null,
 
   setTheme(i, origin = CENTER) {
     const { transitioning, themeIndex } = get()
@@ -33,5 +36,9 @@ export const useStore = create((set, get) => ({
   },
   close() {
     set({ opening: false, opened: false })
+  },
+  shakeQue() {
+    const { queShake, queId } = get()
+    set({ queShake: queShake + 1, queId: drawQue(Math.random, queId).id })
   },
 }))

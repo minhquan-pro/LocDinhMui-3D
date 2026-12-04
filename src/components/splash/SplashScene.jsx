@@ -1,38 +1,12 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { DaoTree, MaiTree } from './Tree.jsx'
 import { Lantern } from './Lantern.jsx'
 import { CoupletScroll } from './CoupletScroll.jsx'
 import { Shelf } from './Shelf.jsx'
 import { Blossom } from './Blossom.jsx'
-import { parallaxOffset, petalDrops } from './layout.js'
+import { petalDrops } from './layout.js'
 
-function layer(depth) {
-  return { transform: `translate3d(calc(var(--px, 0) * ${depth * 28}px), calc(var(--py, 0) * ${depth * 18}px), 0)` }
-}
-
-function usePointerParallax(ref) {
-  useEffect(() => {
-    const fine = window.matchMedia('(pointer: fine)').matches
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!fine || reduce) return
-    let frame = 0
-    const onMove = (e) => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const [x, y] = parallaxOffset(e.clientX, e.clientY, window.innerWidth, window.innerHeight)
-        ref.current?.style.setProperty('--px', x.toFixed(3))
-        ref.current?.style.setProperty('--py', y.toFixed(3))
-      })
-    }
-    window.addEventListener('pointermove', onMove)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('pointermove', onMove)
-    }
-  }, [ref])
-}
-
-function FallingPetals() {
+export function FallingPetals() {
   const drops = useMemo(() => petalDrops(7), [])
   return drops.map(({ left, kind, delay, duration, drift }, i) => (
     <svg
@@ -47,20 +21,17 @@ function FallingPetals() {
 }
 
 export default function SplashScene({ opened }) {
-  const rootRef = useRef()
-  usePointerParallax(rootRef)
-
   return (
-    <div ref={rootRef} data-open={opened || undefined} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div data-open={opened || undefined} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="absolute inset-0">
-        <div className="splash-fade absolute inset-0 hidden md:block" style={layer(0.2)}>
+        <div className="splash-fade absolute inset-0 hidden md:block">
           <CoupletScroll text="Xuân an khang đức tài như ý" className="absolute top-[11svh] left-[1.6vw]" />
           <CoupletScroll text="Năm thịnh vượng phúc lộc đầy nhà" className="absolute top-[11svh] right-[1.6vw]" />
           <Lantern className="absolute -top-2 left-[9vw] w-[clamp(52px,4.6vw,80px)]" />
           <Lantern className="absolute -top-2 right-[9vw] w-[clamp(52px,4.6vw,80px)]" delay={-1.3} />
         </div>
 
-        <div className="absolute inset-0 hidden md:block" style={layer(0.5)}>
+        <div className="absolute inset-0 hidden md:block">
           <div data-tree="dao" className="splash-tree absolute bottom-[3svh] left-[5vw] w-[19vw]">
             <DaoTree className="max-h-[80svh] w-full" />
           </div>
@@ -76,7 +47,7 @@ export default function SplashScene({ opened }) {
           <MaiTree className="max-h-[25svh] w-full -scale-y-100" />
         </div>
 
-        <div className="splash-fade absolute inset-0 hidden md:block" style={layer(1)}>
+        <div className="splash-fade absolute inset-0 hidden md:block">
           <Shelf />
         </div>
       </div>

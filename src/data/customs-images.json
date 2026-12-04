@@ -1,0 +1,52 @@
+{
+  "phong-tuc-li-xi": {
+    "w": 1920,
+    "h": 2400,
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "lqip": "data:image/webp;base64,UklGRhgBAABXRUJQVlA4IAwBAABQBgCdASoUABoAPu1krFAppSQisBgIATAdiWgAnTLiMyDQI9E3mEXYlFyKuCBpvVjohMYmwgxNidSrsAD8LCVVagK2wKFotG6sgxls0z6aXKIYkswROO1nRlirnjRCUmkUm+61fBbTk00KwIhXBJxrdaHspj0J5+gRjZsgA/iSuZ9nIf0GQKlrgyA07nriJRHKwTPZ8RVubxL7GC2gkvikuYNjOjkNLHEZf0UQqiH8yK9Es/G85LB+UbAdFuqtvDn+9oMEpZNrEtwpbo0Z9GnSA9O93gsIr5lJPqIzsn38IuLEYK6oaDXsNxwB4fUb4+jNZZJHST7EUUmW8UWhQURPggeMGz50yOWiPgAA"
+  },
+  "phong-tuc-chuc-tet": {
+    "w": 1920,
+    "h": 1920,
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "lqip": "data:image/webp;base64,UklGRvAAAABXRUJQVlA4IOQAAACQBQCdASoUABQAPu1oqk+ppaOiKA1RMB2JZgDAJUC2th5KB4J/d7SRHqR/6sGidhEFsWx7gADyYns13RJ8dvVMRkMMWj5KUYzh+boBPJ4WgMULAZ5cdAGjys+7KHpaL/9QLWCOZyEWeHB63H0UfkdoV4Eddg8MnG4c1eWQJelPazP/Hfd+J0OIL200Lb6TTu3K7QTw8/LrwWTcZslKLonspA44YGLLWaTIqDYpzTaNEnNpK62o6PeBYEZgKg2NWA6/14BlbtmB1jJ92qZmg9xyGa/oFzKoG6kuhFKx8gBdj7SwAAA="
+  },
+  "phong-tuc-xong-dat": {
+    "w": 1920,
+    "h": 1920,
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "lqip": "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAAAwBQCdASoUABQAPu1ur1IppiQiqAgBMB2JagCo9BDOjJnTIq5ZEjdKQCJNFQ1b/N+oAAD+70OoZFUyXON1/KDz5pmAdAYXC69RPmYpPYX9ABeLbph7M7WgiNWtmdtIj5a53MT7bTfdtnJwGeCeNRKYBqZy0gsBaq8U88w5aTF+kst2PjyiuQlv1Zjn2zMok6RhfC6CJJCROn/QI3Mm730MXS9RNrZeW3qeoPgt8OTNnKyDgo3qqPg2Q4LrhvgAAAA="
+  },
+  "phong-tuc-mam-ngu-qua": {
+    "w": 1920,
+    "h": 1920,
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "lqip": "data:image/webp;base64,UklGRuQAAABXRUJQVlA4INgAAACQBQCdASoUABQAPu1oqk+ppiOiKA1RMB2JbACdMxx8OIIsABHLwBiwdlejvTrIDF1nRikwYAD+zyOMaCW95qldxOeWjP7UCeOMinE0L9kDA4q/X6Oi/umuvUUB8Ltm5WYkTx0ygRpCkGhyQ8LJeR9jvb7ZRbe+P6ckxUWFQqvYLvzH7yxn4EJbUl56WUULRXb59kkC6mWLW5q0Zp7hUzUbyc3tsMx8hWxR7OI0taQf8stcXZ1ds985vb2BFkWyvM9SbdMcKGMfRlwML6p5DhMc1ZyAU2Z7AAA="
+  },
+  "phong-tuc-banh-chung": {
+    "w": 1920,
+    "h": 1440,
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "lqip": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBACdASoUABAAPu1iqU2ppaOiMAgBMB2JZACdAYvgm2wj2+By+l6O8AD90nEdwDOGuQtHMcpACy3XH6w+Os6Urt1QyEdnDBZLod7wyIS3maN4yYsIxbGomptUVBbOhbnNhCS67CxRCstQCrk2u7cbXIt88fsA40toK+zhezsLK/X1eQLOJDlfiD7EOGSwAAA="
+  }
+}

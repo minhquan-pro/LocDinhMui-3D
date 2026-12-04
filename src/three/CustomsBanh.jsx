@@ -7,13 +7,13 @@ import { useAnchor } from './useAnchor.js'
 export default function CustomsBanh({ mobile, reducedMotion }) {
   const anchor = useAnchor('customs-banh', 0.5)
   const spin = useRef()
-  const card = useRef(null)
+  const plate = useRef(null)
   const speed = useRef(0)
 
   useFrame((_, delta) => {
-    if (!card.current?.isConnected) card.current = document.querySelector('[data-anchor="customs-banh"]')?.closest('article') ?? null
-    const active = Boolean(card.current?.matches(':hover, :focus-visible'))
-    speed.current = MathUtils.damp(speed.current, active && !reducedMotion ? 3.2 : 0, 5, delta)
+    if (!plate.current?.isConnected) plate.current = document.getElementById('phong-tuc-banh')
+    const active = Boolean(plate.current?.matches(':hover, :focus'))
+    speed.current = MathUtils.damp(speed.current, reducedMotion ? 0 : active ? 3.2 : 0.6, 5, delta)
     spin.current.rotation.y += speed.current * delta
   })
 

@@ -48,3 +48,19 @@ describe('opening', () => {
     expect(s()).toMatchObject({ opening: false, opened: false })
   })
 })
+
+describe('gieo que', () => {
+  it('counts each toss and never repeats the fortune just drawn', () => {
+    useStore.setState({ queShake: 0, queId: null })
+    s().shakeQue()
+    expect(s().queShake).toBe(1)
+    let last = s().queId
+    expect(last).toBeGreaterThanOrEqual(1)
+    for (let i = 0; i < 50; i++) {
+      s().shakeQue()
+      expect(s().queId).not.toBe(last)
+      last = s().queId
+    }
+    expect(s().queShake).toBe(51)
+  })
+})

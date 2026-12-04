@@ -1,11 +1,18 @@
 const TAU = Math.PI * 2
 
-export const SECTION_IDS = ['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'chon-mau', 'nhan-li-xi', 'hoi-dap', 'dem-nguoc']
+export const SECTION_IDS = ['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'mam-ngu-qua', 'chon-mau', 'nhan-li-xi', 'gieo-que', 'dem-nguoc']
 
 const base = { open: 0, tray: 0, sticker: 0, orbit: 0, scale: 1 }
 
 const desktop = [
-  { ...base, position: [1.25, 0.15, 0], rotation: [0.12, -0.45, 0.06], sticker: 1, scale: 0.92 },
+  {
+    ...base,
+    position: [1.25, 0.15, 0],
+    rotation: [0.12, -0.45, 0.06],
+    sticker: 1,
+    scale: 1.25,
+    mobile: { position: [0.375, 0.85, 0], scale: 0.69 },
+  },
   { ...base, position: [1.2, 0.7, 0], rotation: [0.3 + TAU, 0.5, -0.35], scale: 0.8 },
   {
     ...base,
@@ -33,6 +40,14 @@ const desktop = [
   },
   {
     ...base,
+    position: [3.15, 2.05, -0.5],
+    rotation: [TAU, TAU - 0.42, -0.15],
+    scale: 0.35,
+    hold: true,
+    mobile: { position: [1.4, 1.9, 0], scale: 0.25 },
+  },
+  {
+    ...base,
     position: [1.1, 0, 0.4],
     rotation: [TAU, TAU - 0.44, -0.3],
     sticker: 1,
@@ -50,10 +65,11 @@ const desktop = [
   },
   {
     ...base,
-    position: [-2.2, -0.75, -0.3],
-    rotation: [TAU, TAU + 0.4, 0.1],
-    scale: 0.6,
-    mobile: { position: [0.62, 1.48, 0], scale: 0.3 },
+    position: [3.15, 2.05, -0.5],
+    rotation: [TAU, TAU, -0.1],
+    scale: 0.35,
+    hold: true,
+    mobile: { position: [1.4, 1.9, 0], scale: 0.25 },
   },
   {
     ...base,
@@ -65,7 +81,7 @@ const desktop = [
   },
 ]
 
-const mobileY = [0.85, 0.95, 1.9, 1.1, 1.48, 0.95, 0.95, 1.2, -0.4]
+const mobileY = [0.85, 0.95, 1.9, 1.1, 1.48, 1.9, 0.95, 0.95, 1.9, -0.4]
 
 export const CAMERA_Z = 6
 export const FOV = 35

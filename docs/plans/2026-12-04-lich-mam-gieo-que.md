@@ -21,7 +21,7 @@
 |---|----|------|-----------|--------|
 | 00 | hero | XUÂN ĐINH MÙI | theo mẫu | split-hero |
 | 01 | nam-dinh-mui | NĂM ĐINH MÙI | #fff4e0 / #1a1a1a | split-text |
-| **02** | **lich-tet** | **LỊCH TẾT ĐINH MÙI** | **#1f4d2b (xanh lá dong) / #fff4e0** | **timeline** |
+| **02** | **lich-tet** | **LỊCH TẾT ĐINH MÙI** | **#3f7a4c (xanh lá dong, làm sáng theo góp ý) / #fff4e0** | **timeline** |
 | 03 | phong-tuc | PHONG TỤC | #c8102e / #fff4e0 | grid |
 | 04 | khoanh-khac | TẾT TRONG TỪNG KHOẢNH KHẮC | #fff4e0 / #1a1a1a | gallery |
 | **05** | **mam-ngu-qua** | **BÀY MÂM NGŨ QUẢ** | **#ffd23f (mai) / #1a1a1a** | **tray** |

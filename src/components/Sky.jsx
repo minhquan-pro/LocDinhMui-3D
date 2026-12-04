@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { spawnConfetti, spawnShow, tickSky } from '../lib/particles.js'
+import { playBoom, unlockBoom } from '../lib/boom.js'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -25,7 +26,7 @@ function draw(ctx, particles) {
   ctx.globalCompositeOperation = 'source-over'
 }
 
-export default function Sky({ burst, originRef, mobile = false }) {
+export default function Sky({ burst, originRef, mobile = false, ambient = true, sound = false }) {
   const canvasRef = useRef()
   const sky = useRef({ particles: [], timer: 0.4 })
   const running = useRef(false)
@@ -50,7 +51,9 @@ export default function Sky({ burst, originRef, mobile = false }) {
     const loop = (time) => {
       const dt = Math.min(0.05, (time - last) / 1000 || 0)
       last = time
+      const before = sky.current.timer
       sky.current = tickSky(sky.current, dt, { running: running.current, rng: Math.random, mobile, width: size.width, height: Math.min(size.height, window.innerHeight) })
+      if (sound && sky.current.timer > before) playBoom()
       ctx.clearRect(0, 0, size.width, size.height)
       draw(ctx, sky.current.particles)
       frame = running.current || sky.current.particles.length ? requestAnimationFrame(loop) : 0
@@ -63,7 +66,7 @@ export default function Sky({ burst, originRef, mobile = false }) {
     }
 
     const observer = new IntersectionObserver(([entry]) => {
-      running.current = entry.isIntersecting
+      running.current = ambient && entry.isIntersecting
       if (running.current) wake.current()
     })
     const resizeObserver = new ResizeObserver(resize)
@@ -76,7 +79,7 @@ export default function Sky({ burst, originRef, mobile = false }) {
       observer.disconnect()
       resizeObserver.disconnect()
     }
-  }, [mobile])
+  }, [mobile, ambient, sound])
 
   useEffect(() => {
     if (reducedMotion || !burst || !originRef.current) return
@@ -84,10 +87,18 @@ export default function Sky({ burst, originRef, mobile = false }) {
     const box = originRef.current.getBoundingClientRect()
     const x = box.left + box.width / 2 - canvasBox.left
     const y = box.top + 8 - canvasBox.top
-    const show = spawnShow(canvasBox.width, canvasBox.height, Math.random)
+    const show = ambient ? spawnShow(canvasBox.width, canvasBox.height, Math.random) : []
     sky.current = { ...sky.current, particles: sky.current.particles.concat(show, spawnConfetti(x, y, Math.random)) }
+    if (sound && show.length) [0, 0.15, 0.32].forEach(playBoom)
     wake.current()
-  }, [burst, originRef])
+  }, [burst, originRef, ambient, sound])
+
+  useEffect(() => {
+    if (!sound) return
+    const events = ['pointerdown', 'keydown']
+    events.forEach((name) => window.addEventListener(name, unlockBoom))
+    return () => events.forEach((name) => window.removeEventListener(name, unlockBoom))
+  }, [sound])
 
   if (reducedMotion) return null
   return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 size-full" />

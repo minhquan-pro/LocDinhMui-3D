@@ -5,8 +5,13 @@ export function ratio(aspect) {
   return a / b
 }
 
+// Production đọc ảnh từ S3 (.env.production); dev/test dùng public/gallery
+export const GALLERY_BASE = import.meta.env.VITE_GALLERY_BASE ?? '/gallery'
+
+export const imgUrl = (id, w, ext) => `${GALLERY_BASE}/${id}-${w}.${ext}`
+
 export function srcSet(id, ext, widths) {
-  return widths.map((w) => `/gallery/${id}-${w}.${ext} ${w}w`).join(', ')
+  return widths.map((w) => `${imgUrl(id, w, ext)} ${w}w`).join(', ')
 }
 
 export function sizesFor({ size, crop }) {

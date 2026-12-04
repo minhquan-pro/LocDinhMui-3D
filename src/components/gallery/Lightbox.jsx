@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import IMAGES from '../../data/gallery-images.json'
-import { srcSet } from '../../lib/gallery.js'
+import { imgUrl, srcSet } from '../../lib/gallery.js'
 
 const block = (e) => e.preventDefault()
 
@@ -17,7 +17,7 @@ function Arrow({ dir, onClick }) {
   )
 }
 
-export default function Lightbox({ photo, onClose, onStep }) {
+export default function Lightbox({ photo, onClose, onStep, images = IMAGES, label, children }) {
   const ref = useRef()
   const startX = useRef(null)
 
@@ -49,13 +49,13 @@ export default function Lightbox({ photo, onClose, onStep }) {
     if (Math.abs(dx) > 50) onStep(dx < 0 ? 1 : -1)
   }
 
-  const img = photo && IMAGES[photo.id]
+  const img = photo && images[photo.id]
 
   return (
     <dialog
       ref={ref}
       data-lenis-prevent
-      aria-label={photo ? `${photo.id} / ${photo.title}` : undefined}
+      aria-label={photo ? (label ?? `${photo.id} / ${photo.title}`) : undefined}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
@@ -85,7 +85,7 @@ export default function Lightbox({ photo, onClose, onStep }) {
               <source type="image/avif" srcSet={srcSet(photo.id, 'avif', img.widths)} sizes="100vw" />
               <source type="image/webp" srcSet={srcSet(photo.id, 'webp', img.widths)} sizes="100vw" />
               <img
-                src={`/gallery/${photo.id}-1280.webp`}
+                src={imgUrl(photo.id, 1280, 'webp')}
                 width={img.w}
                 height={img.h}
                 alt={photo.alt}
@@ -95,22 +95,24 @@ export default function Lightbox({ photo, onClose, onStep }) {
                 style={{ backgroundImage: `url(${img.lqip})` }}
               />
             </picture>
-            <figcaption className="max-w-xl text-center">
-              <p className="font-mono text-xs font-medium tracking-[0.2em] text-mai uppercase">
-                {photo.id} / {photo.title}
-              </p>
-              <p className="mt-2 leading-snug">{photo.caption}</p>
-              <p className="mt-2 text-xs opacity-70">
-                Ảnh:{' '}
-                <a href={photo.authorUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-mai">
-                  {photo.author}
-                </a>{' '}
-                /{' '}
-                <a href={photo.pexelsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-mai">
-                  Pexels
-                </a>
-              </p>
-            </figcaption>
+            {children ?? (
+              <figcaption className="max-w-xl text-center">
+                <p className="font-mono text-xs font-medium tracking-[0.2em] text-mai uppercase">
+                  {photo.id} / {photo.title}
+                </p>
+                <p className="mt-2 leading-snug">{photo.caption}</p>
+                <p className="mt-2 text-xs opacity-70">
+                  Ảnh:{' '}
+                  <a href={photo.authorUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-mai">
+                    {photo.author}
+                  </a>{' '}
+                  /{' '}
+                  <a href={photo.pexelsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-mai">
+                    Pexels
+                  </a>
+                </p>
+              </figcaption>
+            )}
           </figure>
         </>
       )}

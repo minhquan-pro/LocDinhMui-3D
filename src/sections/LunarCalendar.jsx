@@ -8,7 +8,7 @@ import { CaChep } from '../components/lich/LichIcons.jsx'
 import { LICH_TET } from '../data/lichTet.js'
 import IMAGES from '../data/lich-images.json'
 import { SECTIONS } from '../sections.js'
-import { scrollForIndex, srcSet } from '../lib/gallery.js'
+import { imgUrl, scrollForIndex, srcSet } from '../lib/gallery.js'
 import { todayPosition, upcomingIndex, vnDateKey } from '../lib/lichTet.js'
 import { scrollToY } from '../lib/scroll.js'
 import { hasWebGL } from '../lib/device.js'
@@ -33,7 +33,7 @@ function MilestonePhoto({ id, photo }) {
           <source type="image/avif" srcSet={srcSet(key, 'avif', img.widths)} sizes={PHOTO_SIZES} />
           <source type="image/webp" srcSet={srcSet(key, 'webp', img.widths)} sizes={PHOTO_SIZES} />
           <img
-            src={`/gallery/${key}-640.webp`}
+            src={imgUrl(key, 640, 'webp')}
             width={img.w}
             height={img.h}
             alt={photo.alt}

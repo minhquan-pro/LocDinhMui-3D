@@ -12,9 +12,10 @@ describe('sections', () => {
       'lich-tet',
       'phong-tuc',
       'khoanh-khac',
+      'mam-ngu-qua',
       'chon-mau',
       'nhan-li-xi',
-      'hoi-dap',
+      'gieo-que',
       'dem-nguoc',
     ])
     expect(SECTION_IDS).toEqual(SECTIONS.map((s) => s.id))

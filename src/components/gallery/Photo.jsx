@@ -1,5 +1,5 @@
 import IMAGES from '../../data/gallery-images.json'
-import { sizesFor, srcSet } from '../../lib/gallery.js'
+import { imgUrl, sizesFor, srcSet } from '../../lib/gallery.js'
 
 const TRACK_H = {
   sm: 'lg:motion-safe:h-[30vh]',
@@ -35,7 +35,7 @@ export default function Photo({ item, index, onOpen, onFocus, className = '' }) 
           <source type="image/avif" srcSet={srcSet(id, 'avif', img.widths)} sizes={sizes} />
           <source type="image/webp" srcSet={srcSet(id, 'webp', img.widths)} sizes={sizes} />
           <img
-            src={`/gallery/${id}-640.webp`}
+            src={imgUrl(id, 640, 'webp')}
             width={img.w}
             height={img.h}
             alt={alt}

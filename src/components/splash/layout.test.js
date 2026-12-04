@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { scatter, parallaxOffset, PETALS, petalDrops } from './layout.js'
+import { scatter, PETALS, petalDrops } from './layout.js'
 
 describe('scatter', () => {
   const points = Array.from({ length: 30 }, (_, i) => [i * 10, i * 5])
@@ -26,14 +26,6 @@ describe('scatter', () => {
     const buds = scatter(points, 3).filter((p) => p.bud).length
     expect(buds).toBeGreaterThan(2)
     expect(buds).toBeLessThan(15)
-  })
-})
-
-describe('parallaxOffset', () => {
-  it('is zero at the centre and ±1 at the edges', () => {
-    expect(parallaxOffset(500, 300, 1000, 600)).toEqual([0, 0])
-    expect(parallaxOffset(0, 0, 1000, 600)).toEqual([-1, -1])
-    expect(parallaxOffset(1000, 600, 1000, 600)).toEqual([1, 1])
   })
 })
 

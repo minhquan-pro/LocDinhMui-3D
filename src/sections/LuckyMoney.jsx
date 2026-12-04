@@ -34,28 +34,6 @@ const RECIPIENTS = [
 ]
 const STEPS = ['Nhập tên', 'Mở bao', 'Tải ảnh gửi đi']
 
-function ting() {
-  const music = document.querySelector('audio')
-  if (!music || music.paused || !window.AudioContext) return
-  const audio = new AudioContext()
-  const now = audio.currentTime
-  for (const [freq, at] of [
-    [1568, 0],
-    [2093, 0.09],
-  ]) {
-    const osc = audio.createOscillator()
-    const gain = audio.createGain()
-    osc.frequency.value = freq
-    gain.gain.setValueAtTime(0.0001, now + at)
-    gain.gain.exponentialRampToValueAtTime(0.22, now + at + 0.01)
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + at + 0.6)
-    osc.connect(gain).connect(audio.destination)
-    osc.start(now + at)
-    osc.stop(now + at + 0.65)
-  }
-  setTimeout(() => audio.close(), 900)
-}
-
 function useShareImage(gift, theme) {
   const [image, setImage] = useState(null)
   useEffect(() => {
@@ -311,7 +289,6 @@ export default function LuckyMoney() {
   useEffect(() => {
     if (!opened) return
     setBurst((b) => b + 1)
-    ting()
   }, [opened])
 
   useEffect(() => () => clearTimeout(timer.current), [])

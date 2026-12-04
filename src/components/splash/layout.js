@@ -19,10 +19,6 @@ export function scatter(points, seed) {
   }))
 }
 
-export function parallaxOffset(x, y, w, h) {
-  return [(x / w) * 2 - 1, (y / h) * 2 - 1]
-}
-
 export function petalDrops(seed) {
   const rand = seeded(seed)
   return Array.from({ length: PETALS }, (_, i) => {

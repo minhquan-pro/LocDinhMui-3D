@@ -1,12 +1,13 @@
 export const SECTIONS = [
   { id: 'hero', label: 'XUÂN ĐINH MÙI', bg: null, ink: null, themed: 'hero', layout: 'split-hero' },
   { id: 'nam-dinh-mui', label: 'NĂM ĐINH MÙI', bg: '#fff4e0', ink: '#1a1a1a', layout: 'split-text' },
-  { id: 'lich-tet', label: 'LỊCH TẾT ĐINH MÙI', bg: '#1f4d2b', ink: '#fff4e0', layout: 'timeline' },
+  { id: 'lich-tet', label: 'LỊCH TẾT ĐINH MÙI', bg: '#3f7a4c', ink: '#fff4e0', layout: 'timeline' },
   { id: 'phong-tuc', label: 'PHONG TỤC', bg: '#c8102e', ink: '#fff4e0', layout: 'grid' },
   { id: 'khoanh-khac', label: 'TẾT TRONG TỪNG KHOẢNH KHẮC', bg: '#fff4e0', ink: '#1a1a1a', layout: 'gallery' },
+  { id: 'mam-ngu-qua', label: 'MÂM NGŨ QUẢ', bg: '#4a0a0d', ink: '#fff4e0', layout: 'altar' },
   { id: 'chon-mau', label: 'CHỌN MẪU BAO', bg: null, ink: null, themed: 'pick', layout: 'showcase' },
   { id: 'nhan-li-xi', label: 'NHẬN LÌ XÌ', bg: '#0f1b3d', ink: '#fff4e0', layout: 'card' },
-  { id: 'hoi-dap', label: 'HỎI ĐÁP', bg: '#ffe3ea', ink: '#1a1a1a', layout: 'accordion' },
+  { id: 'gieo-que', label: 'GIEO QUẺ ĐẦU NĂM', bg: '#3b2314', ink: '#fff4e0', layout: 'oracle' },
   { id: 'dem-nguoc', label: 'ĐẾM NGƯỢC', bg: '#7a0f14', ink: '#fff4e0', layout: 'countdown' },
 ]
 

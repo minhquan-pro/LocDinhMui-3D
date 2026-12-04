@@ -177,11 +177,74 @@ Pick bg: Ruling: nền section Chọn mẫu theo màu bao — Đỏ Phúc nền 
 - Final: minor (deferred): khi lightbox mở, PageDown/Space vẫn cuộn nền.
 - T5: complete (no commits, tests: npm test → 159/159 passed; build ok; ảnh nghiệm thu docs/screenshots/khoanh-khac-*.png; 0 lỗi console, 0px tràn ngang)
 
+## Lịch · Mâm · Quẻ (docs/plans/2026-12-04-lich-mam-gieo-que.md)
+- L1: Ruling: chấm HÔM NAY là một mục riêng chèn giữa hai mốc (`Math.ceil(todayPosition)`), dùng chung cho cả ngang lẫn dọc — không đặt theo tỉ lệ ngày chính xác trên đường kẻ.
+- L1: Ruling: Tất niên và Giao thừa cùng ngày 5/2, nên hôm đó cả hai cùng là "SẮP TỚI". Ngày 6/2 mốc sắp tới là Mùng 1.
+- L1: Ruling: thêm `src/lib/scroll.js` (`setLenis`/`scrollToY`) để tự cuộn bằng `lenis.scrollTo` — `window.scrollTo` sẽ bị Lenis ghi đè khi đang cuộn quán tính.
+- L1: Ruling: tự cuộn dùng ScrollTrigger `start: 'top 40%'`, `once: true`, chỉ khi `upcomingIndex > 0`. Hôm nay (4/12/2026) mốc sắp tới là mốc đầu nên không cuộn.
+- L1: Ruling: viền mốc "SẮP TỚI" là `border-4 border-nhu` (trong thẻ), không dùng outline — thẻ cá chép có mask khoét lỗ sẽ cắt mất outline và bóng cứng. Thẻ cá chép vì vậy không có bóng cứng (giống thẻ bánh ở Phong tục).
+- L1: Ruling: test poses viết lại theo tên id (`at('phong-tuc')`, `flagged('open')`) thay cho index số, để chèn section sau không phải sửa số.
+- L1: complete (no commits, tests: npm test → 165/165 passed; build ok; class tùy biến có trong dist CSS; chưa chụp ảnh — để Task 8)
+- L2: Ruling: quỹ đạo cá tách thành hàm thuần `carpPose(t)` (`src/three/carp.js`, có test); đơn vị là pixel màn hình, component đổi sang đơn vị 3D mỗi khung hình → cá dài ~70px ở mọi cỡ màn hình, vừa lỗ khoét 83px.
+- L2: Ruling: vòng 4.5s = hiện ra 0.3s, bơi lên 40px lượn chữ S (2s), vút lên 520px và thu nhỏ dần về 0 (1.2s, thay cho mờ dần — đỡ phải bật transparent cho mọi vật liệu), nghỉ 1.3s. Reduced motion: đứng yên nghiêng 0.35 rad, đuôi cố định.
+- L2: Ruling: canvas 3D nằm dưới nội dung (z-10 < z-20), nên cá chỉ thấy qua lỗ khoét và khi đã bay lên khỏi mép trên thẻ.
+- L2: complete (no commits, tests: npm test → 168/168 passed; build ok; chưa chụp ảnh — để Task 8)
+- M3: Ruling: dữ liệu đổi dạng so với plan: `MAM = { bac: id[], nam: id[] }` + `FRUITS = { id: { name, meaning } }` (gọn hơn); thêm `clearMam()` cho nút "Bày lại".
+- M3: Ruling: mâm 3D đặt tên `src/three/Mam.jsx` (plan ghi `three/FruitTray.jsx`) để khỏi trùng tên với `sections/FruitTray.jsx`.
+- M3: Ruling: cỡ mâm 3D tính theo bề rộng vùng `data-anchor="mam-ngu-qua"` mỗi khung hình (đường kính ≈ 96% vùng), nghiêng 0.55 rad. 5 ô: giữa → sau trái → sau phải → trước trái → trước phải, theo thứ tự bày.
+- M3: Ruling: kéo thả chỉ cho chuột/bút; cảm ứng chỉ bấm (không chặn cuộn). Thả hợp lệ = điểm thả nằm trong vòng tròn của vùng mâm (so `getBoundingClientRect`), không raycast. Sau khi kéo thì chặn cú click đi kèm, để thả ngoài mâm không vô tình bày quả.
+- M3: Ruling: icon quả là chuỗi SVG (`fruitIcons.js`), dùng làm `<img src=data:…>` ở khay/thẻ và sẽ vẽ vào ảnh tải về ở Task 4. Đã render thử 10 icon bằng Quick Look (không mở trình duyệt): chuối và phật thủ vẽ lại một lần cho rõ hình.
+- M3: Ruling: bao lì xì ở section mâm đỗ cùng chỗ với gallery (góc trên phải, không hold), nên đi từ gallery sang mâm bao đứng yên.
+- M3: complete (no commits, tests: npm test → 172/172 passed; build ok; chưa chụp ảnh — để Task 8)
+- M4: Ruling: `Sky` thêm prop `ambient` (mặc định true, giữ nguyên hành vi ở Nhận lì xì). Section mâm dùng `ambient={false}`: không bắn pháo hoa liên tục khi section trong khung nhìn, lúc đủ quả chỉ bắn pháo giấy (không kèm 3 quả pháo hoa).
+- M4: Ruling: ảnh mâm tạo sẵn ngay khi đủ 5 quả (giống ảnh lì xì), hiện ảnh nhỏ xem trước + link "Tải ảnh mâm" (`mam-ngu-qua-{bac|nam}.png`). Ảnh: nền mai, tiêu đề 2 dòng, mâm đỏ viền nhũ nhìn từ trên, 5 icon quả theo thứ tự bày, 5 dòng "Tên: ý nghĩa", chân "Lộc Đinh Mùi · Tết 2027".
+- M4: complete (no commits, tests: npm test → 173/173 passed; build ok; ảnh tải về chưa xem được — để Task 8)
+- Q5: Ruling: 24 quẻ phân bổ Đại Cát 4 / Thượng Cát 5 / Trung Cát 5 / Tiểu Cát 5 / Bình An 5. Test chặn các từ xấu (hung, xấu, họa, tai, ương, xui, rủi), câu thơ đúng 6/8 tiếng, lời khuyên ≤ 14 từ, tên và vật may mắn không trùng.
+- Q5: Ruling: luật bằng trắc (6:2B 4T 6B; 8:2B 4T 6B 8B, 6 và 8 khác ngang/huyền) và vần (tiếng 6 ↔ tiếng 6) soát bằng script ở scratchpad, không đưa vào repo. Còn quẻ 1 "xuân/phần" là vần thông ân/uân — giữ. Sửa quẻ 13 ("nuôi tằm đầy nong") và 21 ("ngóng trông một người") vì vần lệch.
+- Q5: Ruling: `drawQue(rng, lastId)` bốc trong 23 quẻ còn lại, không bao giờ ra lại quẻ vừa gieo.
+- Q5: complete (no commits, tests: npm test → 178/178 passed; chờ người dùng đọc duyệt 24 quẻ)
+
 ## Ảnh Lịch Tết (docs/plans/2026-12-04-lich-tet-anh.md)
 - A1: Ruling: ảnh thay icon SVG ở 7 mốc; mốc 1 giữ ô cá chép (3D/SVG) đặt tuyệt đối góc trên phải ảnh, trùng tâm lỗ khoét cũ. File ảnh dùng chung `public/gallery/` với tiền tố `lich-` để tái dùng `srcSet`.
 - A1: Ruling: desktop ghim, khung ảnh cao `min(20rem,36svh)` + `object-position` theo từng ảnh; mobile đúng 4:5.
 - A1: complete (no commits, tests: npm test → 187/187 passed; build ok; 48 file ảnh lich-* trong dist; chưa chụp ảnh nghiệm thu)
 - A2: xoá 7 icon SVG không dùng (giữ CaChep) và CSS lich-khoi/lich-phao (tests: 187/187; build ok)
+- Q6: Ruling: nhận lắc bằng độ chênh gia tốc giữa 2 lần đo liên tiếp (`accelerationIncludingGravity`, ngưỡng 15 m/s², nghỉ 1.5s) — không bị trọng lực làm sai như so độ lớn tuyệt đối. Chỉ nghe `devicemotion` khi section trong khung nhìn và máy có `pointer: coarse`; iOS hiện nút "Bật lắc điện thoại để gieo" để xin quyền trong một cú chạm.
+- Q6: Ruling: cả vùng ống xăm + nhãn "Bấm để gieo" là một `<button>` (cao 18–20rem), bấm trong lúc đang lắc bị bỏ qua. Thẻ quẻ hiện sau 1.3s (= lắc 0.9s + que trồi 0.45s); reduced motion: hiện ngay, không rung máy.
+- Q6: Ruling: nút "Tải quẻ về" để Task 7 theo plan; Task 6 chỉ có "Gieo lại". Không có tiếng "ting" (người dùng bỏ).
+- Q6: Ruling: giấy dó = `.giay-do` (nền #f3e7cc + 2 lớp vân `feTurbulence` sợi dọc/hạt mịn + mask SVG `feDisplacementMap` làm mép xơ, đã render thử bằng Quick Look); bóng đổ dùng `drop-shadow` ở lớp bọc vì mask cắt mất box-shadow. Chữ thư pháp = Dancing Script 700 (font chỉ cài bản 700).
+- Q6: Ghi chú: có phiên khác đang làm plan `2026-12-04-lich-tet-anh.md` (ảnh cho 8 mốc, xóa icon + CSS lich-khoi/lich-phao). Task 6 không đụng các file đó; `index.css` chỉ nối thêm ở cuối.
+- Q6: complete (no commits, tests: npm test → 190/190 passed (gồm test của phiên ảnh Lịch Tết); build ok; chưa chụp ảnh — để Task 8)
 - A3: thẻ mốc cao bằng nhau khi ghim (ol items-stretch, li flex-col, article flex-1); thêm dây treo vàng từ chấm mốc xuống lỗ xỏ dây trên thẻ (dọc trên desktop ghim, ngang trên mobile) (tests: 190/190; build ok)
 - A4: thẻ mốc đung đưa nhẹ quanh chấm treo (±0.8°, 5.2s, lệch pha 1.3s/thẻ), chỉ desktop + motion-safe; dây xoay cùng thẻ (tests: 190/190; build ok)
+- Q7: Ruling: ảnh quẻ vẽ canvas 1080×1350: nền gỗ trầm + quầng sáng, tờ giấy dó 900×1170 mép xơ (đường răng cưa ngẫu nhiên, seed theo số quẻ nên cùng quẻ luôn ra cùng ảnh), 420 nét sợi + 900 hạt, chữ Dancing Script (đợi `document.fonts.load` đúng chữ của quẻ), 3 dòng lời khuyên + vật may mắn, dấu đỏ 150px ở góc dưới phải, chân "Quẻ chỉ để vui đầu năm · Lộc Đinh Mùi".
+- Q7: Ruling: ảnh tạo sẵn ngay khi thẻ hiện; nút "Tải quẻ về" là link tải `que-{id}-{slug tên}.png`, trong lúc tạo hiện "Đang tạo ảnh…".
+- Q7: Ruling: trường hợp chữ dài nhất (tên 2 dòng, câu 8 xuống 2 dòng, lời khuyên đều 2 dòng) dòng lời khuyên cuối có thể chạm mép trên con dấu ở bên phải — giống dấu đóng đè lên chữ, chấp nhận; soát lại bằng ảnh ở Task 8.
+- Q7: complete (no commits, tests: npm test → 190/190 passed; build ok; ảnh chưa xem — để Task 8)
 - A5: lắc rõ hơn: ±1.4°, 4.2s
+- N8: Người dùng góp ý giữa task "màu xanh background đậm quá": nền Lịch Tết #1f4d2b → #3f7a4c (sáng nhất còn giữ chữ kem đạt AA ≥ 4.5, test contrast vẫn pass). Chấm mốc trong LunarCalendar đổi `bg-[#1f4d2b]` → `bg-theme` để tự theo màu nền.
+- N8: Ruling sửa sau khi chụp: (1) bật `hold` cho pose mâm và quẻ — trước đó bao lì xì bắt đầu bay sang pose kế khi mới cuộn giữa section, đè lên khay quả / lấp ló sau thẻ quẻ; (2) nút "Bật lắc điện thoại" chỉ hiện khi `pointer: coarse` — Chromium desktop cũng có `DeviceMotionEvent.requestPermission`; (3) nải chuối 3D làm lại thành 5 cung ¼ vòng xòe quạt ±1.1 rad có đầu sẫm (bản cũ thành khối chữ W); (4) cá chép nghỉ 0.4s thay 1.3s (vòng 3.6s) — lỗ khoét trống gần nửa thời gian trông lạ.
+- N8: Kiểm: NFC toàn bộ file mới OK; vùng chạm ở 390px: mọi nút của 3 section ≥ 44px, chỉ còn link tên tác giả ảnh trong Lịch Tết (của plan ảnh, link nội dòng — WCAG 2.5.8 miễn); 0px tràn ngang ở 1440/390/390-reduce; lỗi console duy nhất là 404 `/_vercel/insights/script.js` (chỉ có khi deploy Vercel, có từ trước).
+- N8: Kiểm hành vi: kéo thả chuột vào mâm → 1/5, thả ngoài → vẫn 1/5; bấm/tap đủ 5 → 5/5; tải `mam-ngu-qua-bac.png` và `que-15-canh-kho-nhu-la.png` đúng 1080×1350; giả giờ 7/2/2027 (dời `Date.now`, không dùng `page.clock.setFixedTime` vì làm đứng GSAP/Lenis): HÔM NAY · 7/2, SẮP TỚI = Mùng 2, tự cuộn chạy khi vào section (bị thao tác lăn chuột của người dùng giành lại — đúng ý), nút "Tới hôm nay" đưa Mùng 2 vào giữa khung.
+- N8: complete (no commits, tests: npm test → 191/191 passed — phiên khác vừa sửa splash/layout.test.js nên giảm 1; build ok; ảnh docs/screenshots/{lich-tet,mam-ngu-qua,gieo-que}-{1440,390,390-reduce}*.png, lich-tet-1440-toi-hom-nay.png, mam-ngu-qua-download.png, que-download.png)
+
+## Phong tục bento ảnh thật (yêu cầu trực tiếp, không có file plan)
+- Ruling: Pexels/Unsplash không có mâm ngũ quả Việt Nam. Bản đầu dùng ảnh chụp mâm 3D, người dùng không chịu → thay bằng ảnh thật public domain trên Wikimedia Commons ("Mâm ngũ quả cúng giao thừa Tết Đinh Dậu 2017 tại Đông Hà", Phương Huy): đu đủ, mãng cầu, dừa, xoài, táo, quýt. Bỏ ảnh tạm của Lylah To; dòng nguồn: "… / Pexels · Phương Huy / Wikimedia Commons".
+- Xoá section Hỏi đáp theo yêu cầu (Faq.jsx, sections.js, App.jsx, pose bao lì xì + mobileY, test).
+- Ruling: ảnh `public/gallery/phong-tuc-*` sinh bằng `node scripts/gallery-images.mjs <dir> customs` → `src/data/customs-images.json`; dữ liệu và credit ở `src/data/customs.js`.
+- Ruling: lưới 12 cột + cột trái sticky từ `lg` (≥1024px); 768–1023px tiêu đề ở trên, bento 3 cột; <768px bánh chưng full-width + lưới 2 cột, mẹo vui hiện dưới mô tả.
+- Ruling: bỏ cành đào 3D `customs-dao` và hiệu ứng bao lì xì 3D bay theo thẻ khi hover (canvas nằm dưới thẻ ảnh nên chỉ ló qua khe 16px). Bánh chưng 3D chuyển sang cột trái, xoay chậm liên tục, nhanh hơn khi hover hoặc khi bấm "Xem bánh chưng 3D". Xoá `components/icons.jsx` (không còn ai dùng).
+- Ruling: Lightbox thêm props `images`, `label`, `children` (gallery giữ nguyên hành vi).
+- complete (no commits, tests: npm test → 195/195 passed; build ok; 0 lỗi console, không tràn ngang; ảnh docs/screenshots/phong-tuc-*.png)
+
+## Mâm ngũ quả trưng bày (docs/plans/2026-12-04-mam-ngu-qua-trung-bay.md)
+- T1: Ruling: 6 hotspot (bưởi, dưa hấu, phật thủ, táo, ớt, quất) — soát bằng ảnh lưới 10% + ảnh cắt phóng to + vẽ chấm thử lên ảnh. Không chú thích nho, chuối xanh, dứa, dâu.
+- T1: Ruling: nền section `#4a0a0d` (mép), quầng `#7a0f14` đặt sau ảnh, để sóng của section trước liền màu với mép trên.
+- T1: Ruling: thẻ chú thích hai bên chỉ hiện từ 1024px (dưới đó chạm chấm → bottom sheet); câu đối dọc chỉ từ 1280px, dưới đó là 1 dòng câu đối ngang — 1024–1279 không đủ chỗ cho cả câu đối lẫn thẻ.
+- T1: Ruling: phóng nhẹ = lớp ảnh thứ hai scale 1.3 quanh quả, cắt `clip-path: circle(13%)` + vòng sáng cùng bán kính.
+- T1: Gỡ: `sections/FruitTray.jsx`, `three/Mam.jsx` (cả hai chưa từng được git theo dõi), state mâm trong store + test, `renderMamImage`/`fruitSlots` trong share.js + test, keyframes `mam-card`. Giữ `three/Fruits.jsx`/`Platter.jsx` (CandyTray còn dùng) và prop `ambient` của Sky.
+- T1: complete (no commits, tests: npm test → 196/196 passed; build ok; 6 file ảnh mam-ngu-qua-* trong dist; class tùy biến có trong dist CSS; chưa chụp ảnh — để Task 2)
+- T2: Ruling: build + preview riêng ở scratchpad (cổng 4391, `--bypass-lock`) vì phiên khác đang giữ preview `dist/` ở 4179.
+- T2: Sửa sau khi chụp: (1) nến đè thẻ Táo/Quất → dời xuống dưới hai góc khay; (2) thẻ Ý nghĩa trống phía dưới → thẻ flex-col, hàng chấm ngũ hành `mt-auto`; (3) chạm chấm trên mobile không mở sheet — `mouseleave` giả sau cú chạm xoá trạng thái → chỉ đóng khi `pointerType === 'mouse'`; (4) câu đối ngang mobile ngắt giữa câu → mỗi vế một dòng (từ 640px một dòng có dấu ·); (5) cành cây mobile nhỏ lại; (6) sheet tự đóng khi cuộn ra khỏi section (ScrollTrigger onLeave/onLeaveBack).
+- T2: Ghi chú: ảnh chụp cả section (cao hơn khung nhìn) làm Chromium đổi kích thước tạm → timeline 3D lệch, bao lì xì hiện to giữa ảnh. Chỉ là hiện tượng khi chụp; ảnh khung nhìn thật thì bao đỗ đúng góc trên phải. Vì vậy ảnh `-full` chụp sau cùng.
+- T2: complete (no commits, tests: npm test → 196/196 passed; build ok; 0px tràn ngang ở 1440/1024/390/390-reduce; lỗi console duy nhất là 404 `/_vercel/insights` có từ trước; ảnh docs/screenshots/mam-ngu-qua-{1440,1024,390,390-reduce}{,-hotspot,-full}.png)
