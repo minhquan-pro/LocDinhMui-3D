@@ -1,7 +1,7 @@
 import { scrollToY } from "../lib/scroll.js";
 
 // TODO: thay bằng link Threads thật.
-const FACEBOOK_URL = "https://www.facebook.com/quan.minh.127393";
+const FACEBOOK_URL = "https://www.facebook.com";
 
 export default function Footer() {
   return (
