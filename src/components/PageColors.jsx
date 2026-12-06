@@ -4,17 +4,27 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useStore } from '../store.js'
 import { themes } from '../themes.js'
 import { SECTIONS, pageColors } from '../sections.js'
+import { PIN_QUERY } from '../lib/gallery.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// Section tự ghi màu trang mỗi khung hình (theo tờ lịch / ảnh đang ở giữa): PageColors nhường
+const selfPainted = (id) => (id === 'lich-tet' && !reduce) || (id === 'khoanh-khac' && window.matchMedia(PIN_QUERY).matches)
+
+export function writePageColors(bg, ink) {
+  const root = document.documentElement
+  root.style.setProperty('--page-bg', bg)
+  root.style.setProperty('--page-ink', ink)
+  root.dataset.pageTone = ink === '#2B1D14' ? 'light' : 'dark'
+  if (useStore.getState().pageInk !== ink) useStore.setState({ pageInk: ink })
+}
 
 // Theo dõi section chạm vạch 60% màn hình và đặt --page-bg / --page-ink trên <html> cho menu,
 // con trỏ, footer, cánh hoa. Nền section do từng section tự tô (Section.jsx).
 export default function PageColors() {
   const themeIndex = useStore((s) => s.themeIndex)
   const active = useStore((s) => s.activeSection)
-  const night = useStore((s) => s.lichNight)
   const first = useRef(true)
 
   useEffect(() => {
@@ -32,8 +42,13 @@ export default function PageColors() {
   }, [])
 
   useEffect(() => {
-    const { bg, ink, tone } = pageColors(themes[themeIndex], active, night)
     const root = document.documentElement
+    if (selfPainted(active)) {
+      gsap.killTweensOf(root)
+      first.current = false
+      return
+    }
+    const { bg, ink, tone } = pageColors(themes[themeIndex], active)
     root.dataset.pageTone = tone
     useStore.setState({ pageInk: ink })
     gsap.to(root, {
@@ -44,7 +59,7 @@ export default function PageColors() {
       overwrite: true,
     })
     first.current = false
-  }, [themeIndex, active, night])
+  }, [themeIndex, active])
 
   return null
 }

@@ -18,7 +18,6 @@ import LuckyMoney from './sections/LuckyMoney.jsx'
 import Countdown from './sections/Countdown.jsx'
 import Cursor from './components/Cursor.jsx'
 import InAppBanner from './components/InAppBanner.jsx'
-import MusicToggle from './components/MusicToggle.jsx'
 import Splash from './components/Splash.jsx'
 import { BanhLoader } from './components/splash/BanhIcon.jsx'
 import FallbackEnvelope from './components/FallbackEnvelope.jsx'
@@ -38,7 +37,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 function useSmoothScroll() {
   useEffect(() => {
     if (reducedMotion) return
-    const lenis = new Lenis({ anchors: true })
+    const lenis = new Lenis({ anchors: true, lerp: 0.08, wheelMultiplier: 0.85 })
     setLenis(lenis)
     const raf = (time) => lenis.raf(time * 1000)
     lenis.on('scroll', ScrollTrigger.update)
@@ -82,7 +81,6 @@ export default function App() {
       <Analytics />
       <Cursor />
       <InAppBanner />
-      <MusicToggle />
       <Nav />
       <Splash />
       {webgl ? (

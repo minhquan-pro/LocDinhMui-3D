@@ -1,10 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Section from "../components/Section.jsx";
 import { LICH_TET } from "../data/lichTet.js";
 import IMAGES from "../data/lich-images.json";
+import COLORS from "../data/lich-colors.json";
+import { cssOklch, mixScheme } from "../lib/oklch.js";
+import { writePageColors } from "../components/PageColors.jsx";
 import { imgUrl, srcSet } from "../lib/gallery.js";
 import { canChiYear, lunarInfo } from "../lib/amlich.js";
 import {
@@ -21,9 +24,21 @@ import { useStore } from "../store.js";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const setNight = (lichNight) =>
-  useStore.getState().lichNight !== lichNight &&
-  useStore.setState({ lichNight });
+// Biến màu của một tờ (src/data/lich-colors.json, sinh bởi scripts/lich-colors.mjs)
+const varsOf = (c) => ({
+  "--bg": cssOklch(c.bg),
+  "--lich-bg-deep": cssOklch(c.bgDeep),
+  "--lich-accent": cssOklch(c.accent),
+  "--lich-ink": c.ink,
+});
+// Dải băng nằm trên giấy: chữ ngược tông với tường (nền tối → accent sáng, chữ mực)
+const bandStyle = (id) => {
+  const c = COLORS[id];
+  return {
+    background: cssOklch(c.accent),
+    color: c.ink === "#2B1D14" ? "#fdf8ea" : "#2B1D14",
+  };
+};
 
 const MONTHS = [
   "MỘT",
@@ -117,7 +132,9 @@ function Sheet({ s, hidden, style, sheetRef }) {
         <span className="sr-only">Ngày </span>
         {s.d}
       </p>
-      <p className="mx-auto mt-[0.5cqh] bg-son px-[3cqh] py-[0.6cqh] text-center font-display text-[3.6cqh] leading-tight font-extrabold tracking-[0.06em] text-giay [clip-path:polygon(0_0,100%_0,96%_50%,100%_100%,0_100%,4%_50%)]">
+      <p
+        style={bandStyle(s.id)}
+        className="mx-auto mt-[0.5cqh] px-[3cqh] py-[0.6cqh] text-center font-display text-[3.6cqh] leading-tight font-extrabold tracking-[0.06em] [clip-path:polygon(0_0,100%_0,96%_50%,100%_100%,0_100%,4%_50%)]">
         {s.band}
       </p>
       {s.note && (
@@ -215,8 +232,13 @@ function Photo({ m, eager }) {
   const key = `lich-${m.id}`;
   const img = IMAGES[key];
   return (
-    <figure className="h-full min-h-0 shrink-0 lg:flex lg:items-center">
-      <div className="relative h-full rotate-2 bg-[linear-gradient(135deg,#8a5a2b,#5c3816_45%,#7a4b22)] p-1.5 shadow-[0_2px_3px_rgb(60_30_0/0.3),0_22px_40px_-16px_rgb(60_30_0/0.55)] lg:h-auto lg:p-2.5">
+    <figure className="relative h-full min-h-0 shrink-0 lg:flex lg:items-center">
+      {/* Quầng sáng màu ảnh toả sau khung để nền "ăn" màu ảnh */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-[35%] bg-[radial-gradient(closest-side,var(--lich-accent),transparent)] opacity-[0.18]"
+      />
+      <div className="lich-frame relative h-full rotate-2 p-1.5 shadow-[0_2px_3px_rgb(60_30_0/0.3),0_22px_40px_-16px_rgb(60_30_0/0.55)] lg:h-auto lg:p-2.5">
         <div
           className="aspect-[4/5] h-full overflow-hidden lg:h-[min(66vh,calc(100svh-15rem))] bg-cover bg-center shadow-[inset_0_0_0_1px_rgb(0_0_0/0.35)]"
           style={{ backgroundImage: `url(${img.lqip})` }}
@@ -329,10 +351,31 @@ function PinnedCalendar({ sheets }) {
   const slotEls = useRef([]);
   const scrapEls = useRef([]);
   const stRef = useRef(null);
-  const live = useRef({ p: 0, cur: 0, torn: 0, night: -1 });
+  const live = useRef({ p: 0, cur: 0, torn: 0, night: -1, bg: "", ink: "" });
   const drag = useRef(null);
+  const cols = sheets.map((s) => COLORS[s.id]);
 
-  const render = (p) => {
+  // Màu tường nội suy OKLCH giữa tờ k và k+1 theo tiến độ xé t (mixScheme: mực chỉ đổi ở giữa, lúc chữ đang mờ nhất)
+  const paint = (k, t, force) => {
+    const L = live.current;
+    const m = mixScheme(cols[k], cols[k + 1], t);
+    const bg = cssOklch(m.bg);
+    const { ink } = m;
+    const wall = pinRef.current;
+    const changed = bg !== L.bg || ink !== L.ink;
+    if (changed) {
+      wall.closest("section").style.setProperty("--bg", bg);
+      wall.style.setProperty("--lich-bg-deep", cssOklch(m.bgDeep));
+      wall.style.setProperty("--lich-accent", cssOklch(m.accent));
+      wall.style.setProperty("--lich-ink", ink);
+      L.bg = bg;
+      L.ink = ink;
+    }
+    // Menu, con trỏ, cánh hoa theo màu tường khi Lịch Tết đang là section hiện tại (PageColors nhường phần này)
+    if ((changed || force) && useStore.getState().activeSection === "lich-tet") writePageColors(bg, ink);
+  };
+
+  const render = (p, force = false) => {
     const L = live.current;
     L.p = p;
     let q = 0;
@@ -381,7 +424,7 @@ function PinnedCalendar({ sheets }) {
       wall.style.setProperty("--night", night);
       wall.toggleAttribute("data-night", night > 0.05);
     }
-    setNight(night > 0.5);
+    paint(k, smoothstep(0.125, 0.875, tearOf(p, k)), force);
 
     if (torn > L.torn) playRustle();
     L.torn = torn;
@@ -423,9 +466,18 @@ function PinnedCalendar({ sheets }) {
     render(st.progress * TEARS);
     return () => {
       stRef.current = null;
-      setNight(false);
     };
   });
+
+  // Vừa vào section: vẽ màu trang sau khi PageColors đã dừng tween của section trước
+  useEffect(
+    () =>
+      useStore.subscribe((s, o) => {
+        if (s.activeSection === "lich-tet" && o.activeSection !== "lich-tet")
+          requestAnimationFrame(() => stRef.current && render(live.current.p, true));
+      }),
+    [],
+  );
 
   // Kéo tờ bằng chuột/bút: cuộn trang theo tay kéo (một nguồn: vị trí cuộn), thả > 40% chiều cao thì xé.
   // Cảm ứng không cần: vuốt dọc đã là cuộn, tự xé.
@@ -462,14 +514,14 @@ function PinnedCalendar({ sheets }) {
   };
 
   return (
-    <div ref={pinRef} className="lich-wall relative h-svh overflow-clip">
+    <div
+      ref={pinRef}
+      style={varsOf(cols[0])}
+      className="lich-wall relative h-svh overflow-clip"
+    >
       <div
         aria-hidden="true"
         className="lich-noise pointer-events-none absolute inset-0"
-      />
-      <div
-        aria-hidden="true"
-        className="lich-night pointer-events-none absolute inset-0"
       />
       <div
         aria-hidden="true"
@@ -546,7 +598,10 @@ function PinnedCalendar({ sheets }) {
 // prefers-reduced-motion: không ghim, không xé — tám tờ lịch xếp dọc như tám tấm thiệp
 function StackedCards({ sheets }) {
   return (
-    <div className="lich-wall relative px-4 pt-24 pb-28 md:px-16 md:pb-36">
+    <div
+      style={varsOf(COLORS["hom-nay"])}
+      className="lich-wall relative px-4 pt-24 md:px-16"
+    >
       <div
         aria-hidden="true"
         className="lich-noise pointer-events-none absolute inset-0"
@@ -555,11 +610,13 @@ function StackedCards({ sheets }) {
         <Header />
         <Intro line={sheets[0].line} />
       </div>
-      <ol className="relative mt-16 grid gap-16">
+      {/* Mỗi tờ một dải màu riêng: đổi màu tức thì khi sang tờ (không chuyển mượt) */}
+      <ol className="relative -mx-4 mt-16 grid md:-mx-16">
         {sheets.slice(1).map((s) => (
           <li
             key={s.id}
-            className="grid items-center gap-8 [--sheet-h:min(26rem,120vw)] md:grid-cols-[auto_1fr] md:gap-14"
+            style={varsOf(COLORS[s.id])}
+            className="lich-ink grid items-center gap-8 bg-(--bg) px-4 py-8 last:pb-28 md:px-16 md:py-10 md:last:pb-36 [--sheet-h:min(26rem,120vw)] md:grid-cols-[auto_1fr] md:gap-14"
           >
             <div className="justify-self-center pt-10">
               <Board>

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Section from '../components/Section.jsx'
@@ -8,9 +8,10 @@ import { themes } from '../themes.js'
 import { SECTION_IDS, stageBox } from '../three/poses.js'
 import { envelopeKeyProps } from '../three/spin.js'
 import { envelopeState } from '../three/envelopeState.js'
-import { easeInOutCubic, jump, scrollToY } from '../lib/scroll.js'
+import { jump, scrollToY } from '../lib/scroll.js'
 import { themeNav } from '../lib/themeNav.js'
-import { inkMix, mixHex, pickDuration, pourFill, pourState, segmentScroll, shownIndex, smoothstep, snapTarget, textIn, textOut, waveLevel, wavePath, waveY } from '../lib/pour.js'
+import { inkIndex, pickDuration, pourFill, pourState, segmentScroll, shownIndex, smoothstep, snapTarget, textIn, textOut, waveLevel, wavePath, waveY } from '../lib/pour.js'
+import { cssOklch, hexToOklch, mixOklch } from '../lib/oklch.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -39,17 +40,13 @@ const STAGE = {
 }
 const AT_STAGE = 'left-[calc(50%+var(--sx))] top-(--sy) md:left-[calc(50%+var(--sx-md))] md:top-(--sy-md)'
 const linear = (t) => t
+// = gsap "power2.inOut"
+const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const pad = (n) => String(n).padStart(2, '0')
-// Chữ tiêu đề tách theo từ, mỗi từ nhớ vị trí ký tự đầu để stagger liền mạch qua các từ
-const WORDS = themes.map((t) => {
-  let n = 0
-  return t.upper.split(' ').map((word) => {
-    const chars = Array.from(word)
-    const item = { chars, start: n }
-    n += chars.length
-    return item
-  })
-})
+// Màu nhấn thanh mẫu nội suy trong OKLCH: đỏ ↔ ngọc đi qua sRGB sẽ lẫn thành xám đục
+const ACCENT = themes.map((t) => hexToOklch(t.envelope))
+// Tooltip bao: tối đa 2 lần mỗi lần mở trang
+let tipsLeft = 2
 
 function Dots({ value }) {
   return (
@@ -60,17 +57,17 @@ function Dots({ value }) {
   )
 }
 
-const Meaning = ({ theme }) => <p className="mt-3 max-w-md text-base leading-relaxed md:mt-5 md:text-lg">{theme.meaning}</p>
+const Meaning = ({ theme }) => <p className="mt-3 max-w-md text-base leading-relaxed md:mt-3 lg:mt-5 xl:text-lg">{theme.meaning}</p>
 
 const Blessing = ({ theme }) => (
-  <div className="mt-3 inline-block rounded-2xl border-2 border-dashed border-current/50 px-4 py-2 md:mt-5 md:py-3">
+  <div className="mt-3 inline-block rounded-2xl border-2 border-dashed border-current/50 px-4 py-2 md:mt-3 md:py-3 lg:mt-5">
     <p className="font-mono text-[11px] font-medium tracking-[0.2em] uppercase opacity-75">Lời chúc in kèm</p>
     <p className="mt-1 font-script text-xl leading-snug md:text-2xl">“{theme.blessing}”</p>
   </div>
 )
 
 const Scales = ({ theme }) => (
-  <dl className="mt-5 grid max-w-sm gap-2 font-mono text-sm max-md:hidden">
+  <dl className="mt-3 grid max-w-sm gap-2 font-mono text-sm max-md:hidden lg:mt-5">
     {SCALES.map(([key, label]) => (
       <div key={key} className="flex items-center justify-between gap-4 border-b border-current/25 pb-2">
         <dt className="tracking-[0.15em] uppercase">{label}</dt>
@@ -83,7 +80,7 @@ const Scales = ({ theme }) => (
 )
 
 const Suits = ({ theme }) => (
-  <p className="mt-3 text-base md:mt-5 md:text-lg">
+  <p className="mt-3 text-base lg:mt-5 xl:text-lg">
     <span className="font-bold">Hợp với:</span> {theme.suits}
   </p>
 )
@@ -117,7 +114,7 @@ function paintLayer(el, theme) {
 
 function Pills({ themeIndex, onPick, busy }) {
   return (
-    <div aria-busy={busy} className="inline-flex items-center gap-1 rounded-full border-2 border-(--pill-accent) bg-giay/90 p-1 text-muc backdrop-blur" role="group" aria-label="Chọn mẫu bao lì xì">
+    <div aria-busy={busy} className="inline-flex items-center gap-1 rounded-full border-2 border-(--pill-accent) bg-giay p-1 text-muc" role="group" aria-label="Chọn mẫu bao lì xì">
       <button type="button" aria-label="Mẫu trước" onClick={() => onPick((themeIndex + N - 1) % N)} className="grid size-10 place-items-center rounded-full text-xl font-bold hover:bg-muc/8">
         ←
       </button>
@@ -161,16 +158,51 @@ function Pinned() {
   const counter = useRef()
   const hint = useRef()
   const bar = useRef()
-  const letters = useRef(themes.map(() => []))
   const fades = useRef(themes.map(() => []))
   const st = useRef()
   const [busy, setBusy] = useState(false)
+  const [tip, setTip] = useState(false)
+
+  // Tooltip chỉ hiện khi chuột đứng yên trên bao ≥ 600ms và không cuộn; cuộn là ẩn ngay
+  useEffect(() => {
+    if (!hover || tipsLeft <= 0) return setTip(false)
+    let timer
+    let shown = false
+    const arm = () => {
+      if (shown) return
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        shown = true
+        tipsLeft--
+        setTip(true)
+      }, 600)
+    }
+    const quiet = () => {
+      shown = false
+      setTip(false)
+      if (tipsLeft > 0) arm()
+      else clearTimeout(timer)
+    }
+    arm()
+    window.addEventListener('pointermove', arm, { passive: true })
+    window.addEventListener('wheel', quiet, { passive: true })
+    window.addEventListener('scroll', quiet, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      setTip(false)
+      window.removeEventListener('pointermove', arm)
+      window.removeEventListener('wheel', quiet)
+      window.removeEventListener('scroll', quiet)
+    }
+  }, [hover])
 
   useEffect(() => {
     const section = document.getElementById('chon-mau')
     const state = { cur: 0, next: 1, t: 0 }
     const scrub = { cur: 0, next: 1, t: 0 }
     const last = { cur: -1, next: -1, p: -1 }
+    // Tiến độ đã làm mượt (đơn vị mẫu, 0..N-1): MỌI hiệu ứng đọc giá trị này để vẫn trôi tiếp giữa các nấc lăn chuột
+    let smooth = null
     let w = box.current.clientWidth
     let h = box.current.clientHeight
     let inView = false
@@ -193,11 +225,16 @@ function Pinned() {
       for (const b of bubbles.current) b.style.borderColor = themes[next].pickInk
     }
 
-    const render = (time = 0) => {
+    const render = (time = 0, dt = 0) => {
       const trig = st.current
       // ScrollTrigger gọi onRefresh ngay trong lúc create, trước khi st.current được gán
       if (!trig || !box.current) return
-      const p = trig.progress * (N - 1)
+      const target = trig.progress * (N - 1)
+      // smooth += (target − smooth) · 0.12 mỗi frame 60Hz, quy đổi theo dt để màn 120Hz trôi cùng tốc độ
+      if (smooth === null || !dt || jump.active || !inView) smooth = target
+      else smooth += (target - smooth) * (1 - 0.88 ** (dt / 16.67))
+      if (Math.abs(target - smooth) < 1e-4) smooth = target
+      const p = smooth
       const { cur, next, t } = pourState(p, N, state)
       if (cur !== last.cur || next !== last.next) {
         paint(cur, next)
@@ -231,49 +268,27 @@ function Pinned() {
 
       if (p !== last.p) {
         last.p = p
-        // Màu chữ chỉ đổi trong khoảng lặng 0.45–0.55, lúc mọi khối chữ đang ẩn
-        ink.current.style.color = mixHex(themes[cur].pickInk, themes[next].pickInk, inkMix(t))
-        bar.current.style.setProperty('--pill-accent', mixHex(themes[cur].envelope, themes[next].envelope, t))
+        ink.current.style.color = themes[inkIndex(state)].pickInk
+        bar.current.style.setProperty('--pill-accent', cssOklch(mixOklch(ACCENT[cur], ACCENT[next], t)))
         for (let k = 0; k < N; k++) {
           const isCur = k === cur
           const isNext = k === next && next !== cur
           fades.current[k].forEach((el, r) => {
             if (!el) return
             let o = 0
-            let y = 24
+            let y = 16
             if (isCur) {
               const l = textOut(t, r)
               o = 1 - l
-              y = -24 * l
+              y = -16 * l
             } else if (isNext) {
               const l = textIn(t, r)
               o = l
-              y = 24 * (1 - l)
+              y = 16 * (1 - l)
             }
             el.style.opacity = o
             el.style.visibility = o > 0 ? '' : 'hidden'
             el.style.transform = `translateY(${y}px)`
-          })
-          const n = letters.current[k].length
-          letters.current[k].forEach((el, j) => {
-            const f = n > 1 ? j / (n - 1) : 0
-            let y = 24
-            let o = 0
-            let clip = ''
-            if (isCur) {
-              // Ra: từng ký tự bị che dần từ dưới lên (khối tiêu đề, xong trước 0.45)
-              const l = smoothstep(0.15 * f, 0.15 * f + 0.3, t)
-              y = -24 * l
-              o = l < 1 ? 1 : 0
-              if (l > 0) clip = `inset(-0.5em -0.2em ${(-0.3 + 1.8 * l).toFixed(3)}em)`
-            } else if (isNext) {
-              const l = smoothstep(0.58 + 0.12 * f, 0.83 + 0.12 * f, t)
-              y = 24 * (1 - l)
-              o = l
-            }
-            el.style.transform = `translateY(${y}px)`
-            el.style.opacity = o
-            el.style.clipPath = clip
           })
         }
         counter.current.style.transform = `translateY(${-(cur + smoothstep(0.35, 0.65, t)) * 1.25}em)`
@@ -313,14 +328,23 @@ function Pinned() {
       },
     })
 
-    // Dừng cuộn giữa hai mẫu → trôi nhẹ về mẫu gần nhất
+    // Người dùng dừng cuộn 0.2s (Lenis đã trôi hết) → snap về giữa đoạn mẫu gần nhất theo hướng vừa cuộn
+    let snapTimer
+    let dir = 0
     const snap = () => {
       const trig = st.current
       if (jump.active || moving || !trig.isActive) return
-      const y = trig.start + snapTarget(trig.progress, N) * (trig.end - trig.start)
-      if (Math.abs(y - window.scrollY) > 2) scrollToY(y, 0.4, { easing: easeInOutCubic })
+      const i = snapTarget(trig.progress * (N - 1), N, dir)
+      const y = segmentScroll(trig.start, trig.end, i, N)
+      if (Math.abs(y - window.scrollY) > 2) scrollToY(y, 0.5, { easing: easeInOutQuad })
     }
-    ScrollTrigger.addEventListener('scrollEnd', snap)
+    const onScroll = () => {
+      const d = st.current?.direction
+      if (d) dir = d
+      clearTimeout(snapTimer)
+      snapTimer = setTimeout(snap, 200)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     let guard
     const done = () => {
@@ -346,8 +370,9 @@ function Pinned() {
     return () => {
       ro.disconnect()
       clearTimeout(guard)
+      clearTimeout(snapTimer)
       gsap.ticker.remove(render)
-      ScrollTrigger.removeEventListener('scrollEnd', snap)
+      window.removeEventListener('scroll', onScroll)
       st.current.kill()
       view.kill()
       themeNav.pick = null
@@ -357,8 +382,9 @@ function Pinned() {
 
   const pick = (i) => themeNav.pick?.(i)
 
+  // 100svh màn ghim + 3 × 75svh: mỗi mẫu 0.75 màn hình (~4–5 nấc chuột)
   return (
-    <Section id="chon-mau" className="h-[340svh] md:h-[400svh]">
+    <Section id="chon-mau" className="h-[325svh]">
       <div ref={box} className="sticky top-0 h-svh overflow-clip" style={STAGE}>
         <Layer layerRef={base} />
         <svg ref={svg} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" preserveAspectRatio="none">
@@ -377,10 +403,10 @@ function Pinned() {
           ))}
         </div>
 
-        <div data-env-anchor aria-hidden="true" className={`pointer-events-none absolute ${AT_STAGE} h-(--sh) w-(--sw) -translate-1/2 md:h-(--sh-md) md:w-(--sw-md)`} />
-        <div data-anchor="pick-prev" aria-hidden="true" className="pointer-events-none absolute top-[80svh] left-[calc(50%+var(--sx-md)-26svh)] hidden size-8 md:block" />
+        <div data-env-anchor aria-hidden="true" className={`pick-env pointer-events-none absolute ${AT_STAGE} -translate-1/2`} />
+        <div data-anchor="pick-prev" aria-hidden="true" className="pointer-events-none absolute top-[62svh] left-[calc(50%+var(--sx-md)-26svh)] hidden size-8 md:block" />
         <div data-anchor="pick-next" aria-hidden="true" className="pointer-events-none absolute top-[38svh] left-[calc(50%+var(--sx-md)+38svh)] hidden size-8 md:block" />
-        <div {...envelopeKeyProps} className={`env-hit absolute ${AT_STAGE} z-10 h-(--sh) w-(--sw) -translate-1/2 md:h-(--sh-md) md:w-(--sw-md)`} />
+        <div {...envelopeKeyProps} className={`pick-env env-hit absolute ${AT_STAGE} z-10 -translate-1/2`} />
       </div>
 
       {/* sticky luôn tạo stacking context: chữ/nút nằm ở khối ghim thứ hai (z-20) để đè lên bao 3D, còn lớp màu ở khối dưới canvas */}
@@ -391,7 +417,7 @@ function Pinned() {
       >
         <div
           role="tooltip"
-          className={`pointer-events-none absolute top-[7svh] left-[calc(50%+var(--sx-md))] z-20 hidden -translate-x-1/2 rounded-full bg-muc px-4 py-2 text-sm font-bold whitespace-nowrap text-giay transition-opacity duration-200 md:block ${hover ? 'opacity-100' : 'opacity-0'}`}
+          className={`pointer-events-none absolute top-[7svh] left-[calc(50%+var(--sx-md))] z-20 hidden -translate-x-1/2 rounded-full bg-muc px-4 py-2 text-sm font-bold whitespace-nowrap text-giay transition-opacity duration-200 md:block ${tip ? 'opacity-100' : 'opacity-0 duration-0'}`}
         >
           Kéo để xoay · Chạm để đổi mẫu
         </div>
@@ -416,21 +442,12 @@ function Pinned() {
               </p>
             ))}
           </div>
+          {/* Tiêu đề chỉ mờ + trượt cả khối (không cắt theo ký tự: từng để lại nét chữ cụt) */}
           <h2 className="grid font-display text-[clamp(2.5rem,4.6vw,5.25rem)] leading-[0.95] font-extrabold tracking-tight md:mt-4">
             <span className="sr-only">{themes[themeIndex].name}</span>
             {themes.map((t, k) => (
-              <span key={t.id} aria-hidden="true" className="col-start-1 row-start-1 overflow-clip pt-[0.24em] pb-[0.1em]">
-                {WORDS[k].map(({ chars, start }) => (
-                  <Fragment key={start}>
-                    <span className="inline-block whitespace-nowrap">
-                      {chars.map((ch, ci) => (
-                        <span key={ci} ref={(el) => (letters.current[k][start + ci] = el)} className="inline-block opacity-0">
-                          {ch}
-                        </span>
-                      ))}
-                    </span>{' '}
-                  </Fragment>
-                ))}
+              <span key={t.id} ref={(el) => (fades.current[k][1] = el)} aria-hidden="true" className="col-start-1 row-start-1 pt-[0.24em] pb-[0.1em] opacity-0">
+                {t.upper}
               </span>
             ))}
           </h2>
@@ -451,7 +468,7 @@ function Pinned() {
         {/* Góc dưới xếp dọc: gợi ý → (16px) nút → (24px) thanh mẫu căn giữa, không bao giờ chồng nhau */}
         <div ref={bar} className="absolute inset-x-4 bottom-4 z-30 flex flex-col items-center gap-6 md:bottom-6">
           <div className="flex flex-col items-center gap-4 md:items-start md:self-start md:pl-12">
-            <p ref={hint} aria-hidden="true" className="hidden font-mono text-xs font-medium tracking-[0.2em] transition-opacity duration-300 lg:block">
+            <p ref={hint} aria-hidden="true" className="hidden font-mono text-xs font-medium tracking-[0.2em] transition-opacity duration-300 min-[1101px]:block">
               CUỘN TIẾP, MẪU SAU ĐANG RÓT VÀO ↓
             </p>
             {CTA}

@@ -22,19 +22,21 @@ export function shownIndex({ cur, next, t }, prev = -1, h = 0.03) {
   return t >= 0.5 ? next : cur
 }
 
-// Nhịp chuyển mẫu theo t (0→1): chữ cũ ra 0–0.45, lặng 0.45–0.55 (đổi màu chữ), chữ mới vào 0.55–1.
+// Nhịp chuyển mẫu theo t (0→1): chữ chỉ chuyển trong 30% giữa — cũ ra 0.35–0.48, mới vào 0.52–0.65, ngoài khoảng đó hiện rõ.
 // Khối r: 0 nhãn, 1 tiêu đề, 2 mô tả, 3 lời chúc, 4 thang chấm, 5 "Hợp với"
 export const TEXT_BLOCKS = 6
-// Ra: khối dưới đi trước (theo sóng dâng từ đáy), mỗi khối lệch 0.03, xong hết trước 0.45
+const STAGGER = 0.01
+// Ra: khối dưới đi trước (theo sóng dâng từ đáy)
 export const textOut = (t, r) => {
-  const s = 0.03 * (TEXT_BLOCKS - 1 - r)
-  return smoothstep(s, s + 0.3, t)
+  const s = 0.35 + STAGGER * (TEXT_BLOCKS - 1 - r)
+  return smoothstep(s, s + 0.08, t)
 }
-export const textIn = (t, r) => smoothstep(0.55 + 0.03 * r, 0.85 + 0.03 * r, t)
-export const inkMix = (t) => smoothstep(0.45, 0.55, t)
+export const textIn = (t, r) => smoothstep(0.52 + STAGGER * r, 0.6 + STAGGER * r, t)
+// Màu chữ đổi một nhát ở t = 0.5, lúc mọi khối chữ đang ẩn
+export const inkIndex = ({ cur, next, t }) => (t >= 0.5 ? next : cur)
 
-// Màu rót phủ kín trước khoảng lặng để chữ mới luôn hiện trên nền mới
-export const pourFill = (t) => Math.min(1, t / 0.55)
+// Màu rót phủ kín đúng lúc đổi màu chữ để chữ mới luôn hiện trên nền mới
+export const pourFill = (t) => Math.min(1, t / 0.5)
 
 // Bao lật 180° quanh Y trong t 0.2–0.8 (easeInOutSine), nghiêng Z tối đa 6° ở giữa.
 // Qua 90° (cạnh bao hướng camera) góc nhảy −π để mặt trước của mẫu mới quay ra: e ≥ 0.5 là mẫu mới.
@@ -48,7 +50,13 @@ export function flipPose(t) {
 // Thời lượng cuộn tới mẫu: 0.9s cho 1 bước, +0.35s mỗi bước thêm, tối đa 1.8s
 export const pickDuration = (steps) => Math.min(1.8, 0.9 + 0.35 * Math.max(0, steps - 1))
 
-export const snapTarget = (progress, n) => Math.round(progress * (n - 1)) / (n - 1)
+// Điểm snap (đơn vị mẫu, p ∈ [0, n-1]): đang ở vùng nghỉ (mẫu hiện đủ) → mẫu gần nhất; đang giữa cú rót → mẫu kế theo hướng cuộn
+export function snapTarget(p, n, dir) {
+  const last = n - 1
+  const f = p - Math.floor(p)
+  if (f < 0.15 || f > 0.85 || !dir) return Math.min(last, Math.max(0, Math.round(p)))
+  return Math.min(last, Math.max(0, dir > 0 ? Math.ceil(p) : Math.floor(p)))
+}
 
 export const segmentScroll = (start, end, i, n) => start + ((end - start) * i) / (n - 1)
 

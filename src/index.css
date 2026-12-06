@@ -77,7 +77,8 @@ section[data-section] {
   --nav-ink: #fff4e0;
   background-color: var(--nav-bg);
   color: var(--nav-ink);
-  transition: background-color 0.4s ease, color 0.4s ease, opacity 0.4s ease, translate 0.4s ease;
+  /* Đổi đen ↔ kem nhanh (0.2s) để không lưng chừng thành xám đục */
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.4s ease, translate 0.4s ease;
 }
 
 html[data-page-tone='dark'] .nav-pill {
@@ -164,6 +165,25 @@ html.custom-cursor textarea {
 
 .env-hit {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Vùng bao #chon-mau: desktop cao ≤ 62svh và luôn lọt cột phải (chừa 24px mép phải); dưới 1024px nhỏ thêm 15%.
+   2.1 / 1.15 = tỉ lệ cao/rộng của fitEnvelope */
+.pick-env {
+  height: var(--sh);
+  width: var(--sw);
+}
+@media (min-width: 768px) {
+  .pick-env {
+    --k: 1;
+    height: calc(var(--k) * min(62svh, var(--sh-md), (50vw - var(--sx-md) - 24px) * 2 * 2.1 / 1.15));
+    width: calc(var(--k) * min(62svh, var(--sh-md), (50vw - var(--sx-md) - 24px) * 2 * 2.1 / 1.15) * 1.15 / 2.1);
+  }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .pick-env {
+    --k: 0.85;
+  }
 }
 
 .env-hit:focus-visible {
@@ -346,6 +366,11 @@ html.env-grabbing * {
 }
 
 /* ---- Lịch Tết: cuốn lịch bloc treo trên tường vôi ---- */
+/* Màu tường đổi theo ảnh từng tờ, ghi mỗi khung hình khi cuộn: không để transition làm trễ */
+#lich-tet {
+  transition: none;
+}
+
 .lich-wall {
   --night: 0;
   --sheet-h: min(38svh, 22rem);
@@ -357,32 +382,35 @@ html.env-grabbing * {
   }
 }
 
-/* Vân vữa: hạt mịn + loang lổ lớn */
+/* Vân vữa: hạt mịn + loang lổ lớn, tô màu bgDeep của tờ hiện tại (hoạ tiết chỉ làm mặt nạ) */
 .lich-noise {
-  background-image:
+  --noise:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .12 0 0 0 .7 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-  opacity: 0.3;
+  background-color: var(--lich-bg-deep);
+  -webkit-mask-image: var(--noise);
+  mask-image: var(--noise);
+  opacity: 0.8;
   /* lớp riêng: feTurbulence không phải vẽ lại khi phần khác của tường đổi */
   will-change: transform;
 }
 
-/* Chữ trên tường: mực đen ban ngày, kem khi tường tối dần thành đêm Giao thừa */
+/* Chữ trên tường: mực nâu trên nền sáng, kem trên nền đêm Giao thừa (lich-colors.json) */
 .lich-ink {
-  color: color-mix(in oklab, #1a1a1a, #fff4e0 calc(var(--night) * 100%));
+  color: var(--lich-ink);
 }
 
-.lich-night {
-  background: radial-gradient(120% 90% at 20% 30%, #1b2a5c, #0f1b3d 60%, #0a1230);
-  opacity: calc(var(--night) * 0.94);
+/* Khung ảnh theo accent của ảnh, đậm nhạt chéo cho có khối */
+.lich-frame {
+  background: linear-gradient(135deg, var(--lich-accent), color-mix(in oklab, var(--lich-accent), #000 35%) 45%, color-mix(in oklab, var(--lich-accent), #000 12%));
 }
 
 .lich-window {
   transform: skewY(-14deg) skewX(8deg);
   background:
-    linear-gradient(90deg, transparent calc(50% - 5px), rgb(70 45 15 / 0.32) calc(50% - 5px) calc(50% + 5px), transparent 0),
-    linear-gradient(transparent calc(45% - 5px), rgb(70 45 15 / 0.32) calc(45% - 5px) calc(45% + 5px), transparent 0);
-  box-shadow: inset 0 0 0 10px rgb(70 45 15 / 0.28);
+    linear-gradient(90deg, transparent calc(50% - 5px), var(--lich-bg-deep) calc(50% - 5px) calc(50% + 5px), transparent 0),
+    linear-gradient(transparent calc(45% - 5px), var(--lich-bg-deep) calc(45% - 5px) calc(45% + 5px), transparent 0);
+  box-shadow: inset 0 0 0 10px var(--lich-bg-deep);
 }
 
 .lich-window-light {
@@ -739,4 +767,9 @@ html.lixi-open #stage {
   .god-rays {
     animation: none;
   }
+}
+
+/* ---- Khoảnh khắc: nền đổi theo ảnh ở giữa, ghi mỗi khung hình (đã tự làm mượt) — chỉ crossfade mực 200ms ---- */
+#khoanh-khac {
+  transition: color 0.2s ease;
 }

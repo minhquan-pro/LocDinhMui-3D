@@ -25,6 +25,7 @@ const CARD_H = 1.4
 const CARD_REST = (CARD_H - H) / 2 + 0.05
 const CARD_OUT = 1.05
 const FLIP_TIME = 0.6
+const MAX_PITCH = (12 * Math.PI) / 180
 export const PAPER_ENV = 0.45
 export const PAPER_TINT = '#cacaca'
 
@@ -228,6 +229,8 @@ export default function Envelope({ ref, reducedMotion = false, ...props }) {
       if (want !== shownRef.current) setShown(want)
       flipRef.current.rotation.y = angle
       flipRef.current.rotation.z = tilt
+      // Lật dọc do kéo được giữ sau khi thả; trong #chon-mau giới hạn ±12° để bao không nằm phẳng giữa cú lật
+      spin.x = MathUtils.clamp(spin.x, -MAX_PITCH, MAX_PITCH)
     } else if (scrubbing.current) {
       scrubbing.current = false
       flipRef.current.rotation.set(0, 0, 0)

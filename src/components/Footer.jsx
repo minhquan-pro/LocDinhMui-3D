@@ -1,6 +1,6 @@
 import { scrollToY } from "../lib/scroll.js";
 
-// TODO: thay bằng link Threads thật. Thêm credit nhạc nền (tên bài, tác giả, nguồn, giấy phép của public/music/nhac-tet.mp3) khi có.
+// TODO: thay bằng link Threads thật.
 const FACEBOOK_URL = "https://www.facebook.com/quan.minh.127393";
 
 export default function Footer() {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { flipPose, inkMix, pourFill, textIn, textOut, TEXT_BLOCKS, wobblyCircle, mixHex, pickDuration, pourState, segmentScroll, shownIndex, snapTarget, waveLevel, wavePath } from './pour.js'
+import { flipPose, inkIndex, pourFill, textIn, textOut, TEXT_BLOCKS, wobblyCircle, mixHex, pickDuration, pourState, segmentScroll, shownIndex, snapTarget, waveLevel, wavePath } from './pour.js'
 
 describe('pour', () => {
   it('maps scroll to the shown theme with rest zones around each snap point', () => {
@@ -33,8 +33,12 @@ describe('pour', () => {
   })
 
   it('snaps to the nearest of the four segments and scrolls to their exact offsets', () => {
-    expect(snapTarget(0.2, 4)).toBeCloseTo(1 / 3)
-    expect(snapTarget(0.9, 4)).toBe(1)
+    expect(snapTarget(1.1, 4, 1)).toBe(1)
+    expect(snapTarget(1.9, 4, -1)).toBe(2)
+    expect(snapTarget(1.3, 4, 1)).toBe(2)
+    expect(snapTarget(1.7, 4, -1)).toBe(1)
+    expect(snapTarget(2.95, 4, 1)).toBe(3)
+    expect(snapTarget(1.4, 4, 0)).toBe(1)
     expect(segmentScroll(1000, 4000, 2, 4)).toBe(3000)
   })
 
@@ -68,12 +72,16 @@ describe('pour', () => {
         const oldShown = 1 - textOut(t, r) > 0
         const newShown = textIn(t, r) > 0
         expect(oldShown && newShown).toBe(false)
-        if (inkMix(t) > 0 && inkMix(t) < 1) expect(oldShown || newShown).toBe(false)
+        // Ngoài 0.35–0.65 chữ hiện đủ
+        if (t <= 0.35) expect(textOut(t, r)).toBe(0)
+        if (t >= 0.65) expect(textIn(t, r)).toBe(1)
       }
+      if (Math.abs(t - 0.5) < 0.02) expect([0, 1, 2, 3, 4, 5].every((r) => textOut(t, r) === 1 && textIn(t, r) === 0)).toBe(true)
     }
-    expect(textOut(0.45, 0)).toBe(1)
+    expect(inkIndex({ cur: 0, next: 1, t: 0.49 })).toBe(0)
+    expect(inkIndex({ cur: 0, next: 1, t: 0.5 })).toBe(1)
     expect(textIn(1, TEXT_BLOCKS - 1)).toBe(1)
-    expect(pourFill(0.55)).toBe(1)
+    expect(pourFill(0.5)).toBe(1)
   })
 
   it('flips the envelope edge-on at the texture swap and lands face-on', () => {

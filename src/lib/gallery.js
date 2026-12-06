@@ -1,3 +1,6 @@
+// Dải ảnh #khoanh-khac chỉ ghim, cuộn ngang (và đổi màu theo ảnh) ở màn rộng khi không giảm chuyển động
+export const PIN_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
+
 export const HEIGHT_VH = { sm: 30, md: 40, lg: 52, xl: 58 }
 
 export function ratio(aspect) {
@@ -33,3 +36,12 @@ export function scrollForIndex(i, centers, travel, viewport, start, end) {
 }
 
 export const wrap = (i, n) => ((i % n) + n) % n
+
+// Hai mục kề nhau kẹp tâm màn hình (centers tăng dần) và trọng số t của mục sau: t = d_trước / (d_trước + d_sau)
+export function blendAt(centers, mid) {
+  const k = centers.findIndex((c) => c >= mid)
+  if (k === 0) return [0, 0, 0]
+  if (k === -1) return [centers.length - 1, centers.length - 1, 0]
+  const span = centers[k] - centers[k - 1]
+  return span ? [k - 1, k, (mid - centers[k - 1]) / span] : [k, k, 0]
+}

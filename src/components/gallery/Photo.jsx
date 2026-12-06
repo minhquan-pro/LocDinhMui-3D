@@ -46,8 +46,9 @@ export default function Photo({ item, index, onOpen, onFocus, className = '' }) 
           />
         </picture>
       </button>
-      <figcaption className="mt-3 max-w-[34ch] text-muc lg:motion-safe:max-w-none">
-        <p className="font-mono text-[0.7rem] font-medium tracking-[0.2em] text-son uppercase">
+      {/* Polaroid: chữ trên viền trắng nên giữ mực/son; ảnh trần: chữ trên nền section nên theo màu nền (--ink, --kk-accent) */}
+      <figcaption className={`mt-3 max-w-[34ch] lg:motion-safe:max-w-none ${polaroid ? 'text-muc' : ''}`}>
+        <p className={`font-mono text-[0.7rem] font-medium tracking-[0.2em] uppercase ${polaroid ? 'text-son' : 'text-(--kk-accent,var(--color-son))'}`}>
           {id} / {title}
         </p>
         <p className="mt-1 text-sm leading-snug lg:motion-safe:w-0 lg:motion-safe:min-w-full">

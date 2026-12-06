@@ -57,7 +57,8 @@ const desktop = [
   {
     ...base,
     position: [1.1, 0, 0.4],
-    rotation: [TAU, TAU - 0.44, -0.3],
+    // Z gần 0: cú lật theo cuộn chỉ cộng thêm ≤ 6° nghiêng (flipPose)
+    rotation: [TAU, TAU - 0.44, -0.05],
     sticker: 1,
     orbit: 1,
     scale: 1.24,

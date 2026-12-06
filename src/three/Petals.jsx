@@ -58,9 +58,10 @@ export default function Petals({ count }) {
   const targetAccent = useMemo(() => new Color(), [])
 
   // Cánh hoa theo --page-ink (pha 30% màu cánh của mẫu bao cho đỡ gắt), hòa màu cùng nhịp nền trang
-  const paint = (mesh, delta, inYear) => {
+  const paint = (mesh, delta, inYear, inPick) => {
     if (inYear) target.set(MAI)
-    else if (afterPick) target.set(petal)
+    // #chon-mau: màu cánh sáng của mẫu (không pha mực trang, từng ra nâu sẫm)
+    else if (afterPick || inPick) target.set(petal)
     else target.set(ink).lerp(tint.set(petal), 0.3)
     targetAccent.set(inYear ? DAO : target)
     if (!current.current) {
@@ -86,7 +87,7 @@ export default function Petals({ count }) {
     const inPick = cover('chon-mau', size.height) >= 0.5
     const inNight = cover('nhan-li-xi', size.height) >= 0.5
     const inYear = cover('nam-dinh-mui', size.height) >= 0.5
-    paint(mesh, delta, inYear)
+    paint(mesh, delta, inYear, inPick)
     const desktop = size.width >= 768
     const tanHalf = Math.tan((camera.fov * Math.PI) / 360)
     const halfW = tanHalf * (size.width / size.height)
@@ -108,7 +109,7 @@ export default function Petals({ count }) {
         const sy = ((1 - p.y / (tanHalf * d)) / 2) * size.height
         overShield = shields.some((r) => sx > r.left - 24 && sx < r.right + 24 && sy > r.top - 24 && sy < r.bottom + 24)
       }
-      const hide = useStore.getState().calm || (inPick && (i % 5 < 3 || overText)) || (inNight && i % 5 < 3) || (inYear && (i % 5 < 3 || overShield))
+      const hide = useStore.getState().calm || (inPick && (i % 5 < 4 || overText)) || (inNight && i % 5 < 3) || (inYear && (i % 5 < 3 || overShield))
       p.shown = MathUtils.damp(p.shown, hide ? 0 : 1, 6, delta)
       dummy.position.set(x, p.y, p.z)
       dummy.rotation.set(t * p.spin + p.phase, t * p.spin * 0.7, p.phase)
