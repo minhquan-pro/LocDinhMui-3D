@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cleanName, wrapLines, slugify } from './share.js'
+import { cleanName, wrapLines, slugify, fitName } from './share.js'
 
 const ctx = { measureText: (s) => ({ width: s.length * 10 }) }
 
@@ -52,5 +52,26 @@ describe('slugify', () => {
 
   it('falls back when nothing is left', () => {
     expect(slugify('👨‍👩‍👧')).toBe('ban')
+  })
+})
+
+describe('fitName', () => {
+  // width tỉ lệ cỡ chữ: mỗi ký tự rộng 0.5em
+  const sized = {
+    font: '',
+    measureText(s) {
+      return { width: s.length * 0.5 * parseInt(this.font.match(/(\d+)px/)[1]) }
+    },
+  }
+
+  it('keeps short names at 140px on one line', () => {
+    expect(fitName(sized, 'Người yêu', 880)).toEqual({ size: 140, lines: ['Người yêu'] })
+  })
+
+  it('shrinks then wraps long names to 2 lines at 96px', () => {
+    const fit = fitName(sized, 'Bà Ngoại Nguyễn Thị Hồng', 880)
+    expect(fit.size).toBe(96)
+    expect(fit.lines).toHaveLength(2)
+    expect(fit.lines.join(' ')).toBe('Bà Ngoại Nguyễn Thị Hồng')
   })
 })

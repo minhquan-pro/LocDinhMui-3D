@@ -1,5 +1,5 @@
-import { CanvasTexture, SRGBColorSpace } from 'three'
-import { CARD_H, CARD_W, TEX_H, TEX_W, drawCard, drawPattern, drawSticker } from './patterns.js'
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three'
+import { CARD_H, CARD_W, TEX_H, TEX_W, drawBack, drawCard, drawPattern, drawSticker } from './patterns.js'
 import { isMobile } from '../lib/device.js'
 
 const SCALE = isMobile() ? 2 : 4
@@ -12,6 +12,31 @@ export function createStickerTexture(theme) {
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 16
+  return texture
+}
+
+// Lót mặt trong nắp bao: màu bao sẫm hơn + lưới hoa thị nhũ vàng (lặp lại theo UV của ShapeGeometry)
+export function createLiningTexture(theme) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')
+  g.fillStyle = theme.envelope
+  g.fillRect(0, 0, 64, 64)
+  g.fillStyle = 'rgba(0, 0, 0, 0.42)'
+  g.fillRect(0, 0, 64, 64)
+  g.fillStyle = theme.gold
+  for (const [x, y] of [[16, 16], [48, 48]]) {
+    g.beginPath()
+    g.moveTo(x, y - 7)
+    g.lineTo(x + 7, y)
+    g.lineTo(x, y + 7)
+    g.lineTo(x - 7, y)
+    g.fill()
+  }
+  const texture = new CanvasTexture(c)
+  texture.colorSpace = SRGBColorSpace
+  texture.wrapS = texture.wrapT = RepeatWrapping
+  texture.repeat.set(7, 7)
   return texture
 }
 
@@ -65,4 +90,21 @@ export function createPatternTexture(theme, scale = SCALE / 2) {
 
 export function repaintPatternTexture(texture, theme) {
   repaint(texture, theme, 'color')
+}
+
+export function createBackTexture(theme) {
+  const canvas = document.createElement('canvas')
+  canvas.width = (TEX_W * SCALE) / 2
+  canvas.height = (TEX_H * SCALE) / 2
+  drawBack(canvas.getContext('2d'), theme, canvas.width, canvas.height)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 16
+  return texture
+}
+
+export function repaintBackTexture(texture, theme) {
+  const { width, height } = texture.image
+  drawBack(texture.image.getContext('2d'), theme, width, height)
+  texture.needsUpdate = true
 }

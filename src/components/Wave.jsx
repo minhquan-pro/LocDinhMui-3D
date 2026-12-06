@@ -1,10 +1,11 @@
+// Đường sóng ở mép trên section, tô màu section phía trên, đè lên dải gradient đầu section
 export default function Wave({ color }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 1440 80"
       preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-x-0 -bottom-px z-0 h-12 w-full md:h-20"
+      className="pointer-events-none absolute inset-x-0 -top-px z-0 h-12 w-full -scale-y-100 md:h-20"
       style={{ color }}
     >
       <path

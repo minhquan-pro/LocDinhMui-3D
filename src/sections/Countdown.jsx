@@ -33,7 +33,7 @@ export default function Countdown() {
             <h2 className="font-display text-4xl font-extrabold tracking-tight md:text-6xl">Còn bao lâu nữa đến <span className="text-nhu">giao thừa?</span></h2>
             <dl className="mx-auto mt-8 grid max-w-xl grid-cols-4 gap-3 sm:gap-4">
               {units.map(([key, label]) => (
-                <div key={key} className="flex min-w-[4.5rem] flex-col-reverse rounded-2xl border-2 border-nhu bg-black/15 px-2 py-4 sm:px-3 sm:py-6">
+                <div key={key} className="flex min-w-[4.5rem] flex-col-reverse rounded-2xl border-2 border-(--accent-soft) bg-black/15 px-2 py-4 sm:px-3 sm:py-6">
                   <dt className="mt-1 font-mono text-xs font-medium tracking-[0.2em] text-nhu uppercase">{label}</dt>
                   <dd className="font-display text-4xl font-extrabold tabular-nums sm:text-6xl">
                     {String(left[key]).padStart(2, '0')}

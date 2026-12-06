@@ -25,8 +25,8 @@ export default function SplashScene({ opened }) {
     <div data-open={opened || undefined} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="absolute inset-0">
         <div className="splash-fade absolute inset-0 hidden md:block">
-          <CoupletScroll text="Xuân an khang đức tài như ý" className="absolute top-[11svh] left-[1.6vw]" />
-          <CoupletScroll text="Năm thịnh vượng phúc lộc đầy nhà" className="absolute top-[11svh] right-[1.6vw]" />
+          <CoupletScroll fit text="Xuân an khang đức tài như ý" className="absolute top-[11svh] left-[1.6vw]" />
+          <CoupletScroll fit text="Năm thịnh vượng phúc lộc đầy nhà" className="absolute top-[11svh] right-[1.6vw]" />
           <Lantern className="absolute -top-2 left-[9vw] w-[clamp(52px,4.6vw,80px)]" />
           <Lantern className="absolute -top-2 right-[9vw] w-[clamp(52px,4.6vw,80px)]" delay={-1.3} />
         </div>

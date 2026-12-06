@@ -12,6 +12,12 @@ export const useStore = create((set, get) => ({
   splashOpened: false,
   opening: false,
   envelopeHover: false,
+  // Section đang chiếm vùng 60% màn hình: quyết định màu nền chung, menu, cánh hoa
+  activeSection: 'hero',
+  lichNight: false,
+  // Lớp phủ mở bao #nhan-li-xi đang mở: bao 3D đứng yên (không lắc/nghiêng/trôi) để khớp với thiệp DOM
+  calm: false,
+  pageInk: '#5a0a10',
 
   setTheme(i, origin = CENTER) {
     const { transitioning, themeIndex } = get()

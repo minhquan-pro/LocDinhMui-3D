@@ -3,18 +3,15 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import Section from '../components/Section.jsx'
-import SectionLabel from '../components/SectionLabel.jsx'
 import Photo from '../components/gallery/Photo.jsx'
 import Lightbox from '../components/gallery/Lightbox.jsx'
 import { GALLERY, QUOTES, TRACK } from '../data/gallery.js'
 import IMAGES from '../data/gallery-images.json'
-import { SECTIONS } from '../sections.js'
 import { activeIndex, scrollForIndex, sizesFor, srcSet, wrap } from '../lib/gallery.js'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const PIN_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
-const ORDER = String(SECTIONS.findIndex((s) => s.id === 'khoanh-khac')).padStart(2, '0')
 const byId = Object.fromEntries(GALLERY.map((p, i) => [p.id, { item: p, index: i }]))
 const authors = [...new Map(GALLERY.map((p) => [p.authorUrl, p.author])).entries()]
 const pad = (n) => String(n).padStart(2, '0')
@@ -29,7 +26,7 @@ function Quote({ quote }) {
           {line}
         </p>
       ))}
-      <footer className="mt-4 font-mono text-[0.65rem] tracking-[0.2em] uppercase opacity-80">{quote.source}</footer>
+      <cite className="mt-4 font-mono text-[0.65rem] tracking-[0.2em] not-italic uppercase opacity-80">{quote.source}</cite>
     </blockquote>
   )
 }
@@ -128,7 +125,6 @@ export default function Moments() {
 
   const onFocus = (e) => {
     const pin = pinState.current
-    pinRef.current.scrollLeft = 0
     if (!pin || !e.currentTarget.matches(':focus-visible')) return
     const i = +e.currentTarget.dataset.index
     const { start, end } = pin.st
@@ -144,11 +140,10 @@ export default function Moments() {
   return (
     <Section
       id="khoanh-khac"
-      showLabel={false}
+     
       className="giay-noise px-4 pt-24 pb-28 md:px-16 md:pb-36 lg:motion-safe:px-0 lg:motion-safe:pt-0"
     >
-      <div ref={pinRef} className="relative z-20 lg:motion-safe:h-svh lg:motion-safe:overflow-hidden">
-        <SectionLabel index={ORDER} label={SECTIONS[+ORDER].label} className="lg:motion-safe:absolute lg:motion-safe:top-24 lg:motion-safe:left-16" />
+      <div ref={pinRef} className="relative z-20 lg:motion-safe:h-svh lg:motion-safe:overflow-clip">
         <div
           ref={trackRef}
           className="mt-14 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:h-full lg:motion-safe:w-max lg:motion-safe:items-center lg:motion-safe:gap-16 lg:motion-safe:px-16 lg:motion-safe:pt-32 lg:motion-safe:pb-24"

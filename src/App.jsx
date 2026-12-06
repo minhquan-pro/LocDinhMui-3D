@@ -11,7 +11,8 @@ import YearOfGoat from './sections/YearOfGoat.jsx'
 import LunarCalendar from './sections/LunarCalendar.jsx'
 import Customs from './sections/Customs.jsx'
 import Moments from './sections/Moments.jsx'
-import MamNguQua from './sections/MamNguQua.jsx'
+import XuaNay from './sections/XuaNay.jsx'
+import AmThuc from './sections/AmThuc.jsx'
 import PickDesign from './sections/PickDesign.jsx'
 import LuckyMoney from './sections/LuckyMoney.jsx'
 import Countdown from './sections/Countdown.jsx'
@@ -21,9 +22,12 @@ import MusicToggle from './components/MusicToggle.jsx'
 import Splash from './components/Splash.jsx'
 import { BanhLoader } from './components/splash/BanhIcon.jsx'
 import FallbackEnvelope from './components/FallbackEnvelope.jsx'
+import PageColors from './components/PageColors.jsx'
+import Nav from './components/Nav.jsx'
+import Footer from './components/Footer.jsx'
 import { hasWebGL, isMobile } from './lib/device.js'
 import { applyThemeVars } from './lib/themeVars.js'
-import { setLenis } from './lib/scroll.js'
+import { noteScroll, onAnchorClick, setLenis } from './lib/scroll.js'
 
 const Stage = lazy(() => import('./three/Stage.jsx'))
 
@@ -38,23 +42,35 @@ function useSmoothScroll() {
     setLenis(lenis)
     const raf = (time) => lenis.raf(time * 1000)
     lenis.on('scroll', ScrollTrigger.update)
+    lenis.on('scroll', noteScroll)
+    document.addEventListener('click', onAnchorClick, true)
     gsap.ticker.add(raf)
     gsap.ticker.lagSmoothing(0)
     return () => {
       gsap.ticker.remove(raf)
+      document.removeEventListener('click', onAnchorClick, true)
       setLenis(null)
       lenis.destroy()
     }
   }, [])
 }
 
+// Đăng ký thẳng vào store (không qua hook) để đổi mẫu không re-render cả App — từng gây khựng ~40ms giữa lúc cuộn #chon-mau
 function useThemeVars() {
-  const themeIndex = useStore((s) => s.themeIndex)
   useEffect(() => {
-    applyThemeVars(themes[themeIndex])
-    const id = setTimeout(() => useStore.getState().finishTransition(), 600)
-    return () => clearTimeout(id)
-  }, [themeIndex])
+    let id
+    const apply = (i) => {
+      applyThemeVars(themes[i])
+      clearTimeout(id)
+      id = setTimeout(() => useStore.getState().finishTransition(), 600)
+    }
+    apply(useStore.getState().themeIndex)
+    const unsub = useStore.subscribe((s, prev) => s.themeIndex !== prev.themeIndex && apply(s.themeIndex))
+    return () => {
+      unsub()
+      clearTimeout(id)
+    }
+  }, [])
 }
 
 export default function App() {
@@ -67,6 +83,7 @@ export default function App() {
       <Cursor />
       <InAppBanner />
       <MusicToggle />
+      <Nav />
       <Splash />
       {webgl ? (
         <Suspense fallback={<BanhLoader />}>
@@ -80,10 +97,13 @@ export default function App() {
       <LunarCalendar />
       <Customs />
       <Moments />
-      <MamNguQua />
+      <XuaNay />
+      <AmThuc />
       <PickDesign />
       <LuckyMoney />
       <Countdown />
+      <Footer />
+      <PageColors />
     </main>
   )
 }

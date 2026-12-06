@@ -1,10 +1,13 @@
+import { luminance } from './lib/contrast.js'
+
 export const SECTIONS = [
   { id: 'hero', label: 'XUÂN ĐINH MÙI', bg: null, ink: null, themed: 'hero', layout: 'split-hero' },
   { id: 'nam-dinh-mui', label: 'NĂM ĐINH MÙI', bg: '#fff4e0', ink: '#1a1a1a', layout: 'split-text' },
-  { id: 'lich-tet', label: 'LỊCH TẾT ĐINH MÙI', bg: '#3f7a4c', ink: '#fff4e0', layout: 'timeline' },
+  { id: 'lich-tet', label: 'LỊCH TẾT ĐINH MÙI', bg: '#f6e7c1', ink: '#1a1a1a', layout: 'calendar' },
   { id: 'phong-tuc', label: 'PHONG TỤC', bg: '#c8102e', ink: '#fff4e0', layout: 'grid' },
   { id: 'khoanh-khac', label: 'TẾT TRONG TỪNG KHOẢNH KHẮC', bg: '#fff4e0', ink: '#1a1a1a', layout: 'gallery' },
-  { id: 'mam-ngu-qua', label: 'MÂM NGŨ QUẢ', bg: '#4a0a0d', ink: '#fff4e0', layout: 'altar' },
+  { id: 'tet-xua-nay', label: 'TẾT XƯA – TẾT NAY', bg: '#F3E6C8', ink: '#2B1D14', layout: 'compare' },
+  { id: 'am-thuc', label: 'ẨM THỰC TẾT', bg: '#FFF4E0', ink: '#1A1A1A', layout: 'regions' },
   { id: 'chon-mau', label: 'CHỌN MẪU BAO', bg: null, ink: null, themed: 'pick', layout: 'showcase' },
   { id: 'nhan-li-xi', label: 'NHẬN LÌ XÌ', bg: '#0f1b3d', ink: '#fff4e0', layout: 'card' },
   { id: 'dem-nguoc', label: 'ĐẾM NGƯỢC', bg: '#7a0f14', ink: '#fff4e0', layout: 'countdown' },
@@ -26,4 +29,14 @@ export function adjacentConflicts(list) {
     if (a.layout === b.layout) issues.push(`${a.id}/${b.id} layout`)
   }
   return issues
+}
+
+export const NIGHT_BG = '#0f1b3d'
+
+// Màu nền/chữ chung của trang khi section `id` đang hiện; tone quyết định menu đảo màu
+export function pageColors(theme, id, night = false) {
+  const list = resolveSections(theme)
+  const s = list.find((x) => x.id === id) ?? list[0]
+  const bg = night && s.id === 'lich-tet' ? NIGHT_BG : s.bg
+  return { bg, ink: s.ink, tone: luminance(bg) > 0.4 ? 'light' : 'dark' }
 }

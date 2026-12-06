@@ -26,7 +26,7 @@ export function spawnShow(width, height, rng) {
   return SHOW.flatMap(([fx, fy]) => spawnFirework(width * (fx + (rng() - 0.5) * 0.08), height * fy, rng))
 }
 
-export function spawnConfetti(x, y, rng, count = 80) {
+export function spawnConfetti(x, y, rng, count = 80, colors = CONFETTI_COLORS) {
   return Array.from({ length: count }, () => {
     const a = -Math.PI / 2 + (rng() - 0.5) * 1.8
     const speed = 380 + rng() * 420
@@ -44,7 +44,7 @@ export function spawnConfetti(x, y, rng, count = 80) {
       h: 3 + rng() * 4,
       rot: rng() * Math.PI,
       vr: (rng() - 0.5) * 12,
-      color: CONFETTI_COLORS[Math.floor(rng() * CONFETTI_COLORS.length)],
+      color: colors[Math.floor(rng() * colors.length)],
     }
   })
 }

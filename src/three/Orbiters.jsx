@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { DoubleSide, MathUtils } from 'three'
 import { useStore } from '../store.js'
@@ -119,34 +119,68 @@ const SETS = {
   'de-dinh-mui': [MiniGoat, Grass, MiniGoat, Grass],
 }
 
+const smooth = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+
+// Trong #chon-mau (envelopeState.scrub): bộ vật thể của mẫu cũ bay ra khỏi khung, bộ của mẫu mới bay vào theo tiến độ cuộn
 export default function Orbiters({ reducedMotion }) {
-  const theme = themes[useStore((s) => s.themeIndex)]
+  const themeIndex = useStore((s) => s.themeIndex)
+  const [pair, setPair] = useState([themeIndex, null])
+  const rendered = useRef(pair)
+  rendered.current = pair
   const groupRef = useRef()
-  const items = useRef([])
-  const set = SETS[theme.id]
+  const items = useRef([[], []])
 
   useFrame(({ clock }, delta) => {
     const group = groupRef.current
     const s = MathUtils.damp(group.scale.x, envelopeState.orbit, 6, delta)
     group.scale.setScalar(s)
+    const scrub = envelopeState.scrub
+    const want0 = scrub ? scrub.cur : useStore.getState().themeIndex
+    const want1 = scrub && scrub.t > 0 ? scrub.next : null
+    const stale = rendered.current[0] !== want0 || rendered.current[1] !== want1
+    if (stale) setPair([want0, want1])
     group.visible = s > 0.01
     if (!group.visible) return
     const t = reducedMotion ? 0 : clock.elapsedTime
-    items.current.forEach((item, i) => {
-      if (!item) return
-      const a = t * 0.35 + (i / set.length) * Math.PI * 2
-      item.position.set(Math.cos(a) * 0.95, Math.sin(a * 1.5 + i) * 0.8, Math.sin(a) * 0.55)
-      item.rotation.set(Math.sin(t * 0.7 + i) * 0.4, Math.sin(t * 0.6 + i) * 0.9, Math.sin(t * 0.5 + i) * 0.3)
-    })
+    const p = scrub ? scrub.t : 0
+    // Bán kính nhân thêm: 0 = đúng quỹ đạo, 2.4 = đã ra khỏi khung
+    const out = smooth(0, 0.4, p) * 2.4
+    const into = (1 - smooth(0.6, 1, p)) * 2.4
+    for (let k = 0; k < 2; k++) {
+      const list = items.current[k]
+      const spread = k ? into : out
+      const r = 1 + spread
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i]
+        if (!item) continue
+        item.visible = !stale
+        const a = t * 0.35 + (i / list.length) * Math.PI * 2
+        item.position.set(Math.cos(a) * 0.95 * r, Math.sin(a * 1.5 + i) * 0.8 * r, Math.sin(a) * 0.55)
+        item.rotation.set(Math.sin(t * 0.7 + i) * 0.4, Math.sin(t * 0.6 + i) * 0.9 + spread, Math.sin(t * 0.5 + i) * 0.3)
+      }
+    }
   })
 
   return (
     <group ref={groupRef} scale={0}>
-      {set.map((Item, i) => (
-        <group key={`${theme.id}-${i}`} ref={(g) => (items.current[i] = g)}>
-          <Item />
-        </group>
-      ))}
+      {pair.map((index, k) => {
+        if (index === null) return null
+        const id = themes[index].id
+        return SETS[id].map((Item, i) => (
+          <group
+            key={`${k}-${id}-${i}`}
+            ref={(g) => {
+              items.current[k][i] = g
+              if (!g) items.current[k].length = Math.min(items.current[k].length, i)
+            }}
+          >
+            <Item />
+          </group>
+        ))
+      })}
     </group>
   )
 }

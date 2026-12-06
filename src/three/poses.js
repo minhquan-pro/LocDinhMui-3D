@@ -1,6 +1,6 @@
 const TAU = Math.PI * 2
 
-export const SECTION_IDS = ['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'mam-ngu-qua', 'chon-mau', 'nhan-li-xi', 'dem-nguoc']
+export const SECTION_IDS = ['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'tet-xua-nay', 'am-thuc', 'chon-mau', 'nhan-li-xi', 'dem-nguoc']
 
 const base = { open: 0, tray: 0, sticker: 0, orbit: 0, scale: 1 }
 
@@ -10,7 +10,7 @@ const desktop = [
     position: [1.25, 0.15, 0],
     rotation: [0.12, -0.45, 0.06],
     sticker: 1,
-    scale: 1.25,
+    scale: 1.5,
     mobile: { position: [0.375, 0.85, 0], scale: 0.69 },
   },
   { ...base, position: [1.2, 0.7, 0], rotation: [0.3 + TAU, 0.5, -0.35], scale: 0.8 },
@@ -41,7 +41,15 @@ const desktop = [
   {
     ...base,
     position: [3.15, 2.05, -0.5],
-    rotation: [TAU, TAU - 0.42, -0.15],
+    rotation: [TAU, TAU - 0.41, -0.08],
+    scale: 0.35,
+    hold: true,
+    mobile: { position: [1.4, 1.9, 0], scale: 0.25 },
+  },
+  {
+    ...base,
+    position: [3.15, 2.05, -0.5],
+    rotation: [TAU, TAU - 0.43, -0.12],
     scale: 0.35,
     hold: true,
     mobile: { position: [1.4, 1.9, 0], scale: 0.25 },
@@ -53,15 +61,17 @@ const desktop = [
     sticker: 1,
     orbit: 1,
     scale: 1.24,
-    mobile: { position: [0, 0.42, 0.4], scale: 0.8 },
+    // #chon-mau ghim 4 màn: giữ pose trong lúc rót màu, chỉ đổi ở cuối
+    hold: true,
+    // Mobile: bao nhỏ và cao lên để phần chữ của #chon-mau lọt trong một màn ghim
+    mobile: { position: [0, 0.95, 0.4], scale: 0.55 },
   },
   {
     ...base,
-    position: [-1.5, 0.15, 0],
-    rotation: [TAU, TAU - 0.35, -0.26],
+    // #nhan-li-xi: bao chỉ hiện trong lớp phủ mở bao (vị trí theo [data-env-overlay]), gần như nhìn thẳng
+    position: [0, 0, 0],
+    rotation: [TAU, TAU - 0.12, -0.04],
     sticker: 1,
-    scale: 1.13,
-    mobile: { position: [0, 1.0, 0], rotation: [TAU, TAU - 0.3, -0.12], scale: 0.7 },
   },
   {
     ...base,
@@ -73,7 +83,7 @@ const desktop = [
   },
 ]
 
-const mobileY = [0.85, 0.95, 1.9, 1.1, 1.48, 1.9, 0.95, 0.95, -0.4]
+const mobileY = [0.85, 0.95, 1.9, 1.1, 1.48, 1.9, 1.9, 0.95, 0.95, -0.4]
 
 export const CAMERA_Z = 6
 export const FOV = 35

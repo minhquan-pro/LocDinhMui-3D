@@ -2,7 +2,6 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { Lantern } from './splash/Lantern.jsx'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -22,39 +21,39 @@ const STARS = Array.from({ length: 70 }, () => ({
   duration: 2 + rand() * 3,
 }))
 
-const SAG = [4, 18]
-const sagY = (x) => {
-  const t = x / 100
-  return (1 - t) * (1 - t) * SAG[0] + 2 * (1 - t) * t * SAG[1] + t * t * SAG[0]
-}
-const LANTERNS = [7, 21, 35, 50, 65, 79, 93]
-const ON_PHONE = new Set([1, 3, 5])
-
 const BACK = [
   [-40, 200, 100, 40],
   [170, 160, 115, 58],
   [330, 220, 90, 30],
-  [560, 180, 108, 50],
-  [760, 240, 92, 28],
-  [1000, 190, 104, 44],
-  [1200, 280, 96, 34],
+  [900, 180, 108, 50],
+  [1100, 190, 104, 44],
+  [1290, 200, 96, 34],
 ]
-const FRONT = [
-  [0, 150, 120, 70],
-  [150, 110, 140, 100],
-  [260, 170, 110, 60],
-  [430, 120, 135, 95],
-  [550, 180, 115, 62],
-  [730, 130, 140, 98],
-  [860, 160, 120, 70],
-  [1020, 120, 132, 92],
-  [1140, 170, 112, 64],
-  [1310, 140, 128, 88],
+
+// Mái cong: hai đầu đao vểnh lên
+const roof = (cx, y, w, h) =>
+  `M${cx - w / 2 - 26} ${y - 12}Q${cx - w / 2 - 6} ${y + 2} ${cx - w / 2 + 14} ${y - h}H${cx + w / 2 - 14}Q${cx + w / 2 + 6} ${y + 2} ${cx + w / 2 + 26} ${y - 12}L${cx + w / 2 + 8} ${y}H${cx - w / 2 - 8}Z`
+
+// Cổng tam quan: cổng giữa hai tầng mái, hai cổng phụ, tường bao hai bên
+const GATE = [
+  'M0 220V176H1440V220Z',
+  roof(720, 178, 1440, 4),
+  'M470 220V140H590V220ZM850 220V140H970V220Z',
+  roof(530, 142, 130, 20),
+  roof(910, 142, 130, 20),
+  'M636 220V108H804V220Z',
+  roof(720, 110, 196, 26),
+  'M676 108V64H764V108Z',
+  roof(720, 66, 130, 24),
+  'M714 42a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z',
+].join('')
+const HALL = roof(720, 96, 560, 44) + 'M470 220V96H970V220Z'
+const LIGHTS = [
+  [693, 150, 54, 70],
+  [508, 172, 44, 48],
+  [888, 172, 44, 48],
+  [702, 76, 36, 20],
 ]
-const WINDOWS = FRONT.filter((_, i) => i % 2 === 0 || i === 5).flatMap(([x, w, wall]) => [
-  [x + w * 0.28, wall + 26],
-  [x + w * 0.62, wall + 26],
-])
 
 function roofs(houses) {
   return houses
@@ -88,7 +87,7 @@ export default function NightScene() {
   )
 
   return (
-    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[linear-gradient(180deg,#0f1b3d_0%,#1e2a5a_100%)]">
+    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[linear-gradient(180deg,transparent_0,#0f1b3d_30vh,#1e2a5a_100%)]">
       {STARS.map((s, i) => (
         <span
           key={i}
@@ -98,34 +97,18 @@ export default function NightScene() {
       ))}
 
       <div
-        className="absolute top-44 right-[10%] size-16 rounded-full opacity-70 md:size-20"
-        style={{ boxShadow: 'inset -11px 7px 0 0 #fff4e0, 0 0 48px 2px rgba(255, 244, 224, 0.16)' }}
+        className="absolute top-28 left-[6%] size-12 md:left-[30%] rounded-full opacity-70 md:size-16"
+        style={{ boxShadow: 'inset 10px -6px 0 0 #fff4e0, 0 0 48px 2px rgba(255, 244, 224, 0.16)' }}
       />
 
-      <div className="absolute inset-x-0 top-0 h-32">
-        <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 size-full">
-          <path d={`M0 ${SAG[0]}Q50 ${SAG[1]} 100 ${SAG[0]}`} fill="none" stroke="#7a0f14" strokeWidth="0.35" vectorEffect="non-scaling-stroke" />
-        </svg>
-        {LANTERNS.map((x, i) => (
-          <div
-            key={x}
-            className={`absolute w-8 -translate-x-1/2 md:w-9 ${ON_PHONE.has(i) ? '' : 'hidden md:block'}`}
-            style={{ left: `${x}%`, top: `${(sagY(x) / 40) * 100}%` }}
-          >
-            <div className="absolute top-[47%] left-1/2 size-28 -translate-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,110,70,0.42),transparent_65%)] md:size-36" />
-            <Lantern className="relative w-full" delay={-i * 0.7} />
-          </div>
-        ))}
-      </div>
-
       <svg data-layer="back" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-[30svh] w-full">
-        <path d={roofs(BACK)} fill="#16214a" />
+        <path d={roofs(BACK) + HALL} fill="#16214a" />
       </svg>
       <svg data-layer="front" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 -bottom-3 h-[24svh] w-full">
-        <path d={roofs(FRONT)} fill="#0a1230" />
-        <g style={{ filter: 'drop-shadow(0 0 6px #ffb347)' }}>
-          {WINDOWS.map(([x, y], i) => (
-            <rect key={i} data-window x={x} y={y} width="14" height="18" rx="2" fill="#ffcf6b" />
+        <path d={GATE} fill="#0a1230" />
+        <g style={{ filter: 'drop-shadow(0 0 8px #ffb347)' }}>
+          {LIGHTS.map(([x, y, w, h], i) => (
+            <path key={i} data-window d={`M${x} ${y + h}V${y + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y + h}Z`} fill="#ffcf6b" opacity="0.9" />
           ))}
         </g>
       </svg>

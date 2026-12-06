@@ -1,15 +1,99 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import Section from "../components/Section.jsx";
 import { useStore } from "../store.js";
 import { themes } from "../themes.js";
 import { centerOf } from "../lib/screen.js";
+import { envelopeKeyProps } from "../three/spin.js";
+import { themeNav } from "../lib/themeNav.js";
+import { envelopeState } from "../three/envelopeState.js";
+import { wobblyCircle } from "../lib/pour.js";
+
+const SUN = "sunburst top-[24svh] left-[70%] md:top-1/2 md:left-[82%]";
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const REVEAL_MS = 700;
+
+// Bấm bao ở hero: màu mẫu kế toả tròn (mép gợn) từ chỗ bấm ra kín section trong 700ms rồi mới đổi mẫu
+function useReveal(sunRef) {
+  const [reveal, setReveal] = useState(null);
+  const layerRef = useRef();
+  const busy = useRef(false);
+
+  useEffect(() => {
+    if (reduce) return;
+    themeNav.heroReveal = (index, origin) => {
+      if (busy.current || useStore.getState().transitioning) return;
+      busy.current = true;
+      // Bao lật sang mẫu mới ngay lúc bấm, không đợi lớp màu toả xong
+      envelopeState.flipTo = index;
+      const r = document.getElementById("hero").getBoundingClientRect();
+      setReveal({
+        index,
+        origin,
+        x: origin.x * window.innerWidth - r.left,
+        y: (1 - origin.y) * window.innerHeight - r.top,
+        w: r.width,
+        h: r.height,
+      });
+    };
+    return () => {
+      themeNav.heroReveal = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!reveal) return;
+    const el = layerRef.current;
+    // Tia nắng của lớp mới quay khớp góc với tia nắng hero để lúc gỡ lớp không bị nhảy
+    const own = el.querySelector(".sunburst").getAnimations()[0];
+    const hero = sunRef.current.getAnimations()[0];
+    if (own && hero) own.currentTime = hero.currentTime;
+    const { x, y, w, h } = reveal;
+    const maxR = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) * 1.1;
+    const start = performance.now();
+    let raf;
+    let timer;
+    const step = (now) => {
+      const k = Math.min(1, (now - start) / REVEAL_MS);
+      el.style.clipPath = wobblyCircle(x, y, (1 - (1 - k) ** 3) * maxR, now / 1000, 0.045 * (1 - k * 0.6));
+      if (k < 1) {
+        raf = requestAnimationFrame(step);
+        return;
+      }
+      el.style.clipPath = "none";
+      useStore.getState().setTheme(reveal.index, reveal.origin);
+      // Giữ lớp phủ tới khi nền/tia nắng hero chuyển màu xong (0.6s) rồi mới gỡ
+      timer = setTimeout(() => {
+        busy.current = false;
+        setReveal(null);
+      }, 650);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [reveal, sunRef]);
+
+  return reveal && (
+    <div
+      ref={layerRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-clip"
+      style={{ backgroundColor: themes[reveal.index].heroBg, clipPath: "circle(0)" }}
+    >
+      <div className={SUN} style={{ "--hero-sunburst": themes[reveal.index].heroSunburst, transition: "none" }} />
+    </div>
+  );
+}
 
 export default function Hero() {
   const themeIndex = useStore((s) => s.themeIndex);
   const setTheme = useStore((s) => s.setTheme);
   const splashOpened = useStore((s) => s.splashOpened);
   const groupRef = useRef();
+  const sunRef = useRef();
+  const revealLayer = useReveal(sunRef);
 
   const onKeyDown = (e) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
@@ -26,22 +110,20 @@ export default function Hero() {
   return (
     <Section
       id="hero"
-      showLabel={false}
-      className="flex min-h-svh flex-col overflow-hidden pb-12 md:pb-20"
+     
+      className="flex min-h-svh flex-col overflow-clip pb-12 md:pb-20"
     >
-      <div
-        aria-hidden="true"
-        className="sunburst top-[24svh] left-1/2 md:top-1/2 md:left-[72%]"
-      />
+      <div ref={sunRef} aria-hidden="true" className={SUN} />
+      {revealLayer}
       <div
         data-env-anchor
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[4svh] left-1/2 h-[40svh] w-[22svh] -translate-x-1/2 md:top-[46%] md:left-[72%] md:h-[72svh] md:w-[35svh] md:-translate-y-1/2"
+        {...envelopeKeyProps}
+        className="env-hit absolute top-[9svh] left-[70%] h-[36svh] w-[20svh] -translate-x-1/2 md:top-[46%] md:left-[82%] md:h-[65svh] md:w-[31.5svh] md:-translate-y-1/2"
       />
       <MotionConfig reducedMotion="user">
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute top-[14%] left-1/2 z-0 flex -translate-x-1/2 font-display text-[clamp(9rem,42vw,30rem)] leading-none font-extrabold whitespace-nowrap select-none md:top-[46%] md:left-[72%] md:-translate-y-1/2 md:text-[clamp(8rem,calc((70vw_-_33rem)_*_1.12),30rem)]"
+          className="pointer-events-none absolute top-[14%] left-1/2 z-0 flex -translate-x-1/2 font-display text-[clamp(9rem,42vw,30rem)] leading-none font-extrabold whitespace-nowrap select-none md:top-[46%] md:left-[max(34rem,40%)] md:translate-x-0 md:-translate-y-1/2 md:text-[clamp(7rem,calc((70vw_-_33rem)_*_0.95),26rem)]"
         >
           {["L", "Ộ", "C"].map((ch, i) => (
             <motion.span
@@ -70,7 +152,7 @@ export default function Hero() {
       <div
         data-anchor="hero-coins"
         aria-hidden="true"
-        className="pointer-events-none absolute top-[24svh] left-1/2 size-8 md:top-1/2 md:left-[72%]"
+        className="pointer-events-none absolute top-[24svh] left-[70%] size-8 md:top-1/2 md:left-[82%]"
       />
 
       <div className="relative z-20 flex flex-1 flex-col justify-end px-4 pt-[48svh] md:justify-center md:px-16 md:pt-28">
@@ -82,8 +164,8 @@ export default function Hero() {
         </h1>
         <p className="mt-6 max-w-md text-base leading-relaxed md:text-lg">
           Một chiếc phong bao đỏ thắm thay lời chúc vạn sự như ý đầu xuân. Cùng
-          dạo một vòng xem phong tục Tết, chọn mẫu bao hợp ý và gieo một quẻ
-          chúc may mắn gửi tới người thân yêu nhé!
+          dạo một vòng xem phong tục Tết, chọn mẫu bao hợp ý và gửi lời chúc
+          may mắn tới người thân yêu nhé!
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a

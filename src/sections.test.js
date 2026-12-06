@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { SECTIONS, adjacentConflicts, resolveSections } from './sections.js'
+import { SECTIONS, adjacentConflicts, resolveSections, pageColors, NIGHT_BG } from './sections.js'
 import { themes } from './themes.js'
 import { contrastRatio } from './lib/contrast.js'
 import { SECTION_IDS } from './three/poses.js'
@@ -12,7 +12,8 @@ describe('sections', () => {
       'lich-tet',
       'phong-tuc',
       'khoanh-khac',
-      'mam-ngu-qua',
+      'tet-xua-nay',
+      'am-thuc',
       'chon-mau',
       'nhan-li-xi',
       'dem-nguoc',
@@ -37,5 +38,14 @@ describe('sections', () => {
       { id: 'c', bg: '#222222', layout: 'card' },
     ]
     expect(adjacentConflicts(fake)).toEqual(['a/b bg', 'b/c layout'])
+  })
+
+  it('pageColors follows the section, the chosen theme and the Giao thừa night', () => {
+    expect(pageColors(themes[0], 'lich-tet')).toEqual({ bg: '#f6e7c1', ink: '#1a1a1a', tone: 'light' })
+    expect(pageColors(themes[0], 'lich-tet', true).bg).toBe(NIGHT_BG)
+    expect(pageColors(themes[0], 'phong-tuc', true).bg).toBe('#c8102e')
+    expect(pageColors(themes[1], 'hero')).toMatchObject({ bg: themes[1].heroBg, ink: themes[1].heroInk, tone: 'dark' })
+    expect(pageColors(themes[2], 'chon-mau')).toMatchObject({ bg: themes[2].pickBg, tone: 'light' })
+    expect(pageColors(themes[0], 'khoanh-khac').tone).toBe('light')
   })
 })

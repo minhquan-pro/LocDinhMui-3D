@@ -1,8 +1,16 @@
 import { useEffect, useRef } from 'react'
 import { spawnConfetti, spawnShow, tickSky } from '../lib/particles.js'
 import { playBoom, unlockBoom } from '../lib/boom.js'
+import { useStore } from '../store.js'
+import { themes } from '../themes.js'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Pháo giấy mang màu mẫu bao đang chọn
+function confettiColors() {
+  const t = themes[useStore.getState().themeIndex]
+  return [t.envelope, t.envelopeInk, t.petal, t.gold, '#fff4e0']
+}
 
 function draw(ctx, particles) {
   for (const p of particles) {
@@ -26,7 +34,8 @@ function draw(ctx, particles) {
   ctx.globalCompositeOperation = 'source-over'
 }
 
-export default function Sky({ burst, originRef, mobile = false, ambient = true, sound = false }) {
+// show: mỗi lần burst bắn kèm 3 quả pháo hoa (mặc định theo ambient)
+export default function Sky({ burst, originRef, mobile = false, ambient = true, show = ambient, sound = false, colors }) {
   const canvasRef = useRef()
   const sky = useRef({ particles: [], timer: 0.4 })
   const running = useRef(false)
@@ -87,11 +96,11 @@ export default function Sky({ burst, originRef, mobile = false, ambient = true, 
     const box = originRef.current.getBoundingClientRect()
     const x = box.left + box.width / 2 - canvasBox.left
     const y = box.top + 8 - canvasBox.top
-    const show = ambient ? spawnShow(canvasBox.width, canvasBox.height, Math.random) : []
-    sky.current = { ...sky.current, particles: sky.current.particles.concat(show, spawnConfetti(x, y, Math.random)) }
-    if (sound && show.length) [0, 0.15, 0.32].forEach(playBoom)
+    const fire = show ? spawnShow(canvasBox.width, canvasBox.height, Math.random) : []
+    sky.current = { ...sky.current, particles: sky.current.particles.concat(fire, spawnConfetti(x, y, Math.random, 80, colors ?? confettiColors())) }
+    if (sound && fire.length) [0, 0.15, 0.32].forEach(playBoom)
     wake.current()
-  }, [burst, originRef, ambient, sound])
+  }, [burst, originRef, show, sound])
 
   useEffect(() => {
     if (!sound) return

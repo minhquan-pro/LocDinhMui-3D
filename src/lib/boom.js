@@ -49,3 +49,28 @@ export function playBoom(delay = 0) {
     burst(at + 0.25 + Math.random() * 0.7, { freq: 4000 + Math.random() * 3000, gain: 0.05 + Math.random() * 0.06, decay: 0.04, offset: Math.random() })
   }
 }
+
+// Tiếng "soạt" xé giấy rất nhỏ — chỉ phát khi nhạc nền đang bật (người dùng đã mở loa)
+export function playRustle() {
+  if (document.querySelector('audio')?.paused !== false || !setup() || ctx.state !== 'running') return
+  const at = ctx.currentTime
+  burst(at, { freq: 5200, gain: 0.05, decay: 0.16, offset: Math.random() })
+  burst(at + 0.05, { freq: 2600, gain: 0.03, decay: 0.12, offset: Math.random() })
+}
+
+// Tiếng "ting" mở bao — như playRustle, chỉ phát khi loa (nhạc nền) đang bật
+export function playTing() {
+  if (document.querySelector('audio')?.paused !== false || !setup() || ctx.state !== 'running') return
+  const at = ctx.currentTime
+  for (const [freq, gain] of [[1568, 0.12], [2352, 0.05], [3136, 0.03]]) {
+    const osc = ctx.createOscillator()
+    const amp = ctx.createGain()
+    osc.frequency.value = freq
+    amp.gain.setValueAtTime(0.0001, at)
+    amp.gain.exponentialRampToValueAtTime(gain, at + 0.01)
+    amp.gain.exponentialRampToValueAtTime(0.0001, at + 1.2)
+    osc.connect(amp).connect(ctx.destination)
+    osc.start(at)
+    osc.stop(at + 1.3)
+  }
+}

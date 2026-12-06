@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { CanvasTexture, CatmullRomCurve3, LatheGeometry, MathUtils, TubeGeometry, Vector2, Vector3 } from 'three'
 import { useAnchor } from './useAnchor.js'
+import { goatState } from './goatState.js'
 
 const WOOL = { color: '#fff6e8', roughness: 0.85, sheen: 0.6, sheenRoughness: 0.8, sheenColor: '#ffffff', envMapIntensity: 0.6 }
 const WOOL_DARK = { ...WOOL, color: '#ecd8bb' }
@@ -184,6 +185,7 @@ export default function Goat({ anchor, reducedMotion, mobile }) {
 
   const hop = () => {
     document.body.style.cursor = 'pointer'
+    goatState.greet?.()
     if (!reducedMotion && clock.elapsedTime - anim.current.hop > 0.6) anim.current.hop = clock.elapsedTime
   }
   const leave = () => {
@@ -191,6 +193,7 @@ export default function Goat({ anchor, reducedMotion, mobile }) {
   }
   const poke = (e) => {
     e.stopPropagation()
+    goatState.greet?.()
     if (reducedMotion) return
     const a = anim.current
     a.shake = a.burst = clock.elapsedTime

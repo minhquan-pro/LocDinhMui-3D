@@ -10,6 +10,7 @@ export default function Stage({ eventSource, mobile, reducedMotion }) {
 
   return (
     <Canvas
+      id="stage"
       eventSource={eventSource}
       eventPrefix="client"
       dpr={dpr}

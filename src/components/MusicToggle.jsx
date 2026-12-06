@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 const EVENTS = ['pointerdown', 'touchend', 'keydown']
+const VOLUME = 0.4
 
 export default function MusicToggle() {
   const ref = useRef()
@@ -10,7 +11,6 @@ export default function MusicToggle() {
 
   useEffect(() => {
     const audio = ref.current
-    audio.volume = 0.4
     const start = (e) => {
       if (e && btnRef.current?.contains(e.target)) return
       audio.play().catch(() => {})
@@ -23,6 +23,10 @@ export default function MusicToggle() {
       off()
       audio.removeEventListener('play', off)
     }
+  }, [])
+
+  useEffect(() => {
+    ref.current.volume = VOLUME
   }, [])
 
   const toggle = () => {
@@ -43,14 +47,7 @@ export default function MusicToggle() {
         onError={() => setFailed(true)}
       />
       {!failed && (
-        <button
-          ref={btnRef}
-          type="button"
-          onClick={toggle}
-          aria-pressed={playing}
-          aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'}
-          className="sr-only"
-        >
+        <button ref={btnRef} type="button" onClick={toggle} aria-pressed={playing} aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'} className="sr-only">
           {playing ? '🔊' : '🔇'}
         </button>
       )}

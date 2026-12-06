@@ -3,10 +3,14 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Color, DoubleSide, MathUtils, Object3D, Shape, ShapeGeometry } from 'three'
 import { useStore } from '../store.js'
 import { themes } from '../themes.js'
+import { SECTION_IDS } from './poses.js'
 
-const NIGHT = ['#ffc93c', '#ffb3c6']
 const TOP = 3.2
 const BOTTOM = -3.2
+// #nam-dinh-mui: cánh mai vàng sáng, lác đác cánh đào hồng
+const MAI = '#f2c14e'
+const DAO = '#f4a6b8'
+const isDao = (i) => i % 20 === 3
 
 function petalGeometry() {
   const s = new Shape()
@@ -38,22 +42,41 @@ function seedPetals(count) {
 }
 
 export default function Petals({ count }) {
-  const color = themes[useStore((s) => s.themeIndex)].petal
+  const petal = themes[useStore((s) => s.themeIndex)].petal
+  // Từ #chon-mau trở xuống cánh hoa mang hẳn màu mẫu bao đang chọn
+  const afterPick = SECTION_IDS.indexOf(useStore((s) => s.activeSection)) > SECTION_IDS.indexOf('chon-mau')
+  const ink = useStore((s) => s.pageInk)
   const meshRef = useRef()
   const geometry = useMemo(petalGeometry, [])
   const petals = useMemo(() => seedPetals(count), [count])
   const dummy = useMemo(() => new Object3D(), [])
   const { size, camera } = useThree()
-  const painted = useRef('')
   const tint = useMemo(() => new Color(), [])
+  const current = useRef(null)
+  const accent = useRef(null)
+  const target = useMemo(() => new Color(), [])
+  const targetAccent = useMemo(() => new Color(), [])
 
-  const paint = (mesh, key) => {
-    if (painted.current === key) return
-    painted.current = key
-    for (let i = 0; i < count; i++) {
-      tint.set(key === 'night' ? NIGHT[i % 2] : key).multiplyScalar(petals[i].tint)
-      mesh.setColorAt(i, tint)
+  // Cánh hoa theo --page-ink (pha 30% màu cánh của mẫu bao cho đỡ gắt), hòa màu cùng nhịp nền trang
+  const paint = (mesh, delta, inYear) => {
+    if (inYear) target.set(MAI)
+    else if (afterPick) target.set(petal)
+    else target.set(ink).lerp(tint.set(petal), 0.3)
+    targetAccent.set(inYear ? DAO : target)
+    if (!current.current) {
+      current.current = target.clone()
+      accent.current = targetAccent.clone()
+    } else if (current.current.equals(target) && accent.current.equals(targetAccent)) return
+    else {
+      for (const [c, to] of [
+        [current.current, target],
+        [accent.current, targetAccent],
+      ]) {
+        c.lerp(to, 1 - Math.exp(-6 * delta))
+        if (Math.abs(c.r - to.r) + Math.abs(c.g - to.g) + Math.abs(c.b - to.b) < 0.004) c.copy(to)
+      }
     }
+    for (let i = 0; i < count; i++) mesh.setColorAt(i, tint.copy(isDao(i) ? accent.current : current.current).multiplyScalar(petals[i].tint))
     mesh.instanceColor.needsUpdate = true
   }
 
@@ -62,9 +85,13 @@ export default function Petals({ count }) {
     const mesh = meshRef.current
     const inPick = cover('chon-mau', size.height) >= 0.5
     const inNight = cover('nhan-li-xi', size.height) >= 0.5
-    paint(mesh, inNight ? 'night' : color)
+    const inYear = cover('nam-dinh-mui', size.height) >= 0.5
+    paint(mesh, delta, inYear)
     const desktop = size.width >= 768
-    const halfW = Math.tan((camera.fov * Math.PI) / 360) * (size.width / size.height)
+    const tanHalf = Math.tan((camera.fov * Math.PI) / 360)
+    const halfW = tanHalf * (size.width / size.height)
+    // Vùng chữ của #nam-dinh-mui (toạ độ chuẩn hoá −1..1): cánh hoa không rơi qua
+    const shields = inYear ? [...document.querySelectorAll('#nam-dinh-mui [data-petal-shield]')].map((el) => el.getBoundingClientRect()) : []
     for (let i = 0; i < count; i++) {
       const p = petals[i]
       p.y -= p.speed * delta
@@ -74,7 +101,14 @@ export default function Petals({ count }) {
       }
       const x = p.x + Math.sin(t * p.sway + p.phase) * 0.4
       const overText = desktop && x / (halfW * (camera.position.z - p.z)) < -0.1
-      const hide = (inPick && (i % 5 < 3 || overText)) || (inNight && i % 5 < 3)
+      let overShield = false
+      if (shields.length) {
+        const d = camera.position.z - p.z
+        const sx = ((x / (halfW * d) + 1) / 2) * size.width
+        const sy = ((1 - p.y / (tanHalf * d)) / 2) * size.height
+        overShield = shields.some((r) => sx > r.left - 24 && sx < r.right + 24 && sy > r.top - 24 && sy < r.bottom + 24)
+      }
+      const hide = useStore.getState().calm || (inPick && (i % 5 < 3 || overText)) || (inNight && i % 5 < 3) || (inYear && (i % 5 < 3 || overShield))
       p.shown = MathUtils.damp(p.shown, hide ? 0 : 1, 6, delta)
       dummy.position.set(x, p.y, p.z)
       dummy.rotation.set(t * p.spin + p.phase, t * p.spin * 0.7, p.phase)

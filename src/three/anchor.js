@@ -13,7 +13,10 @@ export function hoverOffset(current, target, delta, lambda = 6) {
 }
 
 // Neo của section đang chứa đường giữa màn hình → tâm (world, z=0) và scale để bao (1×2) nằm trọn trong vùng neo.
+// Lớp phủ mở bao (#nhan-li-xi, bước 3) nằm ngoài các section nên được ưu tiên trước.
 export function envelopeTarget(viewport, camera) {
+  const overlay = document.querySelector('[data-env-overlay]')
+  if (overlay) return { el: overlay, ...fitEnvelope(overlay.getBoundingClientRect(), viewport, camera) }
   const mid = viewport.height / 2
   for (const id of SECTION_IDS) {
     const r = document.getElementById(id)?.getBoundingClientRect()

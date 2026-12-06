@@ -23,11 +23,13 @@ describe('LICH_TET', () => {
 
   it('keeps every text short and in composed Vietnamese', () => {
     for (const m of LICH_TET) {
-      for (const key of ['solar', 'lunar', 'title', 'custom']) {
+      for (const key of ['title', 'band', 'custom', 'quote']) {
         expect(m[key].length, `${m.id}.${key}`).toBeGreaterThan(0)
         expect(m[key], `${m.id}.${key}`).toBe(m[key].normalize('NFC'))
       }
       expect(m.custom.split(/\s+/).length, m.id).toBeLessThanOrEqual(25)
+      expect(m.custom.split('. ').length, `${m.id} có 2 câu phong tục`).toBe(2)
+      expect(m.band, m.id).toBe(m.band.toUpperCase())
     }
   })
 

@@ -564,3 +564,55 @@ export function drawCard(ctx, theme) {
   ctx.letterSpacing = '0px'
 }
 
+
+// Mặt sau bao: hoạ tiết chữ lặp mờ, hai nếp gấp từ góc dưới, bóng của nắp gập tam giác (nắp 3D phủ lên trên) và dòng chữ nhỏ
+export const BACK_FLAP = 0.225 // nắp 3D cao W*0.45 trên thân cao 2W
+
+export function drawBack(ctx, theme, w = TEX_W, h = TEX_H) {
+  const W = TEX_W
+  const H = TEX_H
+  const fh = H * BACK_FLAP
+  ctx.save()
+  ctx.scale(w / W, h / H)
+  ctx.fillStyle = theme.envelope
+  ctx.fillRect(0, 0, W, H)
+  grain(ctx, W, H)
+
+  ctx.globalAlpha = 0.13
+  ctx.fillStyle = theme.envelopeInk
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = '700 46px "Dancing Script", cursive'
+  for (let row = 0, y = fh + 70; y < H - 120; y += 104, row++) {
+    for (let x = row % 2 ? 64 : 128; x < W; x += 128) ctx.fillText(theme.word, x, y)
+  }
+
+  ctx.globalAlpha = 0.5
+  ctx.strokeStyle = theme.envelopeInk
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(10, H - 10)
+  ctx.lineTo(W / 2, H * 0.6)
+  ctx.lineTo(W - 10, H - 10)
+  ctx.stroke()
+
+  ctx.globalAlpha = 0.28
+  ctx.fillStyle = '#000000'
+  ctx.beginPath()
+  ctx.moveTo(0, 0)
+  ctx.lineTo(W, 0)
+  ctx.lineTo(W / 2, fh + 26)
+  ctx.closePath()
+  ctx.fill()
+
+  ctx.globalAlpha = 1
+  ctx.strokeStyle = theme.gold
+  ctx.lineWidth = 4
+  ctx.strokeRect(18, 18, W - 36, H - 36)
+  ctx.fillStyle = theme.envelopeInk
+  ctx.letterSpacing = '3px'
+  ctx.font = '700 22px "Be Vietnam Pro", system-ui, sans-serif'
+  ctx.fillText('Lộc Đinh Mùi · 2027', W / 2, H - 70)
+  ctx.letterSpacing = '0px'
+  ctx.restore()
+}

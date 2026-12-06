@@ -3,243 +3,424 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import Section from '../components/Section.jsx'
-import SectionLabel from '../components/SectionLabel.jsx'
-import { CaChep } from '../components/lich/LichIcons.jsx'
 import { LICH_TET } from '../data/lichTet.js'
 import IMAGES from '../data/lich-images.json'
-import { SECTIONS } from '../sections.js'
-import { imgUrl, scrollForIndex, srcSet } from '../lib/gallery.js'
-import { todayPosition, upcomingIndex, vnDateKey } from '../lib/lichTet.js'
-import { scrollToY } from '../lib/scroll.js'
-import { hasWebGL } from '../lib/device.js'
+import { imgUrl, srcSet } from '../lib/gallery.js'
+import { canChiYear, lunarInfo } from '../lib/amlich.js'
+import { smoothstep, tearOf, tearPose, todayLine, upcomingIndex, vnDateKey } from '../lib/lichTet.js'
+import { easeInOutCubic, scrollToY } from '../lib/scroll.js'
+import { playRustle } from '../lib/boom.js'
+import { useStore } from '../store.js'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
-const PIN_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
-const webgl = hasWebGL()
-const ORDER = String(SECTIONS.findIndex((s) => s.id === 'lich-tet')).padStart(2, '0')
-const PHOTO_SIZES = '(min-width: 1024px) 16rem, calc(100vw - 7rem)'
+const setNight = (lichNight) => useStore.getState().lichNight !== lichNight && useStore.setState({ lichNight })
 
-function MilestonePhoto({ id, photo }) {
-  const key = `lich-${id}`
+const MONTHS = ['MỘT', 'HAI', 'BA', 'TƯ', 'NĂM', 'SÁU', 'BẢY', 'TÁM', 'CHÍN', 'MƯỜI', 'MƯỜI MỘT', 'MƯỜI HAI']
+const WEEKDAYS = ['CHỦ NHẬT', 'THỨ HAI', 'THỨ BA', 'THỨ TƯ', 'THỨ NĂM', 'THỨ SÁU', 'THỨ BẢY']
+const TEARS = LICH_TET.length // tờ hôm nay + 7 mốc đầu bị xé, tờ Rằm ở lại
+const NIGHT_AT = 1 + LICH_TET.findIndex((m) => m.id === 'giao-thua')
+const PHOTO_SIZES = '(min-width: 1024px) 45vh, 40vw'
+// Mảnh giấy vụn ở mép xé: vị trí theo % bề ngang, hướng bay (px), độ xoay
+const SCRAPS = [
+  [12, -70, -40, -220],
+  [26, -30, -75, 150],
+  [40, -10, -55, -100],
+  [53, 18, -85, 230],
+  [66, 40, -50, -170],
+  [79, 62, -70, 130],
+  [90, 80, -30, -250],
+]
+
+function sheetOf(key, extra) {
+  const [y, m, d] = key.split('-').map(Number)
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+  return { date: key, y, m, d, wd, lunar: lunarInfo(key), ...extra }
+}
+
+function buildSheets(today) {
+  const over = upcomingIndex(LICH_TET, today) === -1
+  const last = LICH_TET.length - 1
+  const nextYear = +LICH_TET[last].date.slice(0, 4) + 1
+  return [
+    sheetOf(today, { id: 'hom-nay', band: 'HÔM NAY', line: todayLine(LICH_TET, today) }),
+    ...LICH_TET.map((m, i) => sheetOf(m.date, { ...m, line: over && i === last ? `Hẹn gặp lại Tết ${canChiYear(nextYear)} ${nextYear}` : null })),
+  ]
+}
+
+const speak = (s) => (s.id === 'hom-nay' ? `Tờ hôm nay, ${s.d}/${s.m}/${s.y}. ${s.line}` : `${s.title}: ${s.d}/${s.m}/${s.y}, ${s.lunar.dayName} ${s.lunar.monthName.toLowerCase()}`)
+
+function Sheet({ s, hidden, style, sheetRef }) {
+  const red = s.tet || s.wd === 0
+  const { lunar } = s
+  return (
+    <article ref={sheetRef} aria-hidden={hidden || undefined} style={style} className="lich-sheet absolute inset-0 flex flex-col px-[5.5cqw] pt-[5.5cqh] pb-[3cqh] text-muc">
+      <header className="flex items-baseline justify-between font-mono text-[3.1cqh] font-bold tracking-[0.1em]">
+        <span>
+          THÁNG {MONTHS[s.m - 1]} {s.y}
+        </span>
+        <span className={red ? 'text-son' : ''}>{WEEKDAYS[s.wd]}</span>
+      </header>
+      <p className={`mt-[1cqh] text-center font-display text-[42cqh] leading-[0.92] font-extrabold tracking-[-0.04em] ${red ? 'text-son' : ''}`}>
+        <span className="sr-only">Ngày </span>
+        {s.d}
+      </p>
+      <p className="mx-auto mt-[0.5cqh] bg-son px-[3cqh] py-[0.6cqh] text-center font-display text-[3.6cqh] leading-tight font-extrabold tracking-[0.06em] text-giay [clip-path:polygon(0_0,100%_0,96%_50%,100%_100%,0_100%,4%_50%)]">
+        {s.band}
+      </p>
+      {s.note && <p className="mt-[0.6cqh] text-center font-mono text-[2.3cqh] text-son">{s.note}</p>}
+      <div className="mt-auto grid grid-cols-[1fr_auto] gap-[2cqw] border-t border-dashed border-muc/40 pt-[1.4cqh] text-[2.3cqh] leading-snug">
+        <div>
+          <p className="font-bold text-son">
+            {lunar.monthName} · Ngày {lunar.day}
+          </p>
+          <p>Ngày {lunar.canChi.day}</p>
+          <p>
+            Tháng {lunar.canChi.month} · Năm {lunar.canChi.year}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="font-bold">Giờ hoàng đạo</p>
+          <p>{lunar.gioHoangDao.slice(0, 3).join(' · ')}</p>
+          <p>{lunar.gioHoangDao.slice(3).join(' · ')}</p>
+        </div>
+      </div>
+      <p className={`mt-[1.2cqh] min-h-[5.2cqh] text-center text-[2.3cqh] leading-snug ${s.line ? 'font-bold text-son' : 'italic text-muc/80'}`}>{s.line ?? s.quote}</p>
+    </article>
+  )
+}
+
+// Bìa đỏ son treo đinh, gáy kim loại; children = chồng tờ lịch (đặt trong khung có container-type để chữ co theo cqh)
+function Board({ children, stackProps, hang = true, depth = 0 }) {
+  return (
+    <div className="relative">
+      {hang && (
+        <>
+          <svg aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute -top-10 left-0 h-10 w-full overflow-visible">
+            <path d="M22 40 L50 4 L78 40" fill="none" stroke="#5a3a1a" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span aria-hidden="true" className="absolute -top-11.5 left-1/2 size-3 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#ddd,#555)] shadow-[0_3px_4px_rgb(60_30_0/0.4)]" />
+        </>
+      )}
+      <div className="lich-board rounded-lg px-[calc(var(--sheet-h)*0.05)] pt-[calc(var(--sheet-h)*0.075)] pb-[calc(var(--sheet-h)*0.03)]">
+        <div className="relative">
+          {/* Mép các tờ phía sau: cuốn lịch mỏng dần khi xé */}
+          {Array.from({ length: depth }, (_, k) => (
+            <span
+              key={k}
+              aria-hidden="true"
+              className="absolute inset-0 rounded-b-[2px] border-b border-[#cdbb92] bg-[#efe3c4]"
+              style={{ transform: `translateY(${(k + 1) * 3}px) scaleX(${1 - (k + 1) * 0.006})` }}
+            />
+          ))}
+          <div {...stackProps} className={`relative h-(--sheet-h) w-[calc(var(--sheet-h)*0.74)] [container-type:size] [perspective:1400px] ${stackProps?.className ?? ''}`}>
+            {children}
+          </div>
+          <span aria-hidden="true" className="lich-binding absolute -top-[calc(var(--sheet-h)*0.045)] right-[4%] left-[4%] z-10 h-[calc(var(--sheet-h)*0.055)] rounded-[3px]" />
+        </div>
+        <p aria-hidden="true" className="mt-[calc(var(--sheet-h)*0.025+14px)] text-center font-display text-[calc(var(--sheet-h)*0.032)] font-bold tracking-[0.3em] text-nhu">
+          XUÂN {canChiYear(2027).toUpperCase()}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function Photo({ m, eager }) {
+  const key = `lich-${m.id}`
   const img = IMAGES[key]
   return (
-    <figure>
-      <div
-        className="aspect-[4/5] overflow-hidden rounded-2xl border-2 border-muc bg-cover bg-center lg:motion-safe:aspect-auto lg:motion-safe:h-[min(18rem,26svh)]"
-        style={{ backgroundImage: `url(${img.lqip})` }}
-      >
-        <picture>
-          <source type="image/avif" srcSet={srcSet(key, 'avif', img.widths)} sizes={PHOTO_SIZES} />
-          <source type="image/webp" srcSet={srcSet(key, 'webp', img.widths)} sizes={PHOTO_SIZES} />
-          <img
-            src={imgUrl(key, 640, 'webp')}
-            width={img.w}
-            height={img.h}
-            alt={photo.alt}
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover"
-            style={{ objectPosition: photo.position }}
-          />
-        </picture>
+    <figure className="h-full min-h-0 shrink-0 lg:flex lg:items-center">
+      <div className="relative h-full rotate-2 bg-[linear-gradient(135deg,#8a5a2b,#5c3816_45%,#7a4b22)] p-1.5 shadow-[0_2px_3px_rgb(60_30_0/0.3),0_22px_40px_-16px_rgb(60_30_0/0.55)] lg:h-auto lg:p-2.5">
+        <div className="aspect-[4/5] h-full overflow-hidden lg:h-[min(66vh,calc(100svh-15rem))] bg-cover bg-center shadow-[inset_0_0_0_1px_rgb(0_0_0/0.35)]" style={{ backgroundImage: `url(${img.lqip})` }}>
+          <picture>
+            <source type="image/avif" srcSet={srcSet(key, 'avif', img.widths)} sizes={PHOTO_SIZES} />
+            <source type="image/webp" srcSet={srcSet(key, 'webp', img.widths)} sizes={PHOTO_SIZES} />
+            <img
+              src={imgUrl(key, 640, 'webp')}
+              width={img.w}
+              height={img.h}
+              alt={m.photo.alt}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+              className="size-full object-cover"
+              style={{ objectPosition: m.photo.position }}
+            />
+          </picture>
+        </div>
       </div>
-      <figcaption className="mt-2 font-mono text-[0.65rem] tracking-wide text-muc/70">
-        Ảnh:{' '}
-        <a href={photo.pexelsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-son">
-          {photo.author}
-        </a>{' '}
-        / Pexels
-      </figcaption>
     </figure>
   )
 }
 
-function shortDate(key) {
-  const [, m, d] = key.split('-')
-  return `${+d}/${+m}`
-}
-
-function TodayMarker({ label }) {
+function Story({ m }) {
   return (
-    <li aria-label={`Hôm nay, ${label}`} className="-ml-[0.7rem] flex items-center gap-3 lg:motion-safe:-mt-[0.7rem] lg:motion-safe:ml-0 lg:motion-safe:shrink-0 lg:motion-safe:flex-col lg:motion-safe:items-start">
-      <span className="relative flex size-5 shrink-0">
-        <span className="absolute inset-0 rounded-full bg-mai motion-safe:animate-ping" />
-        <span className="relative size-5 rounded-full border-2 border-muc bg-mai" />
-      </span>
-      <span className="rounded-full bg-mai px-3 py-1 font-mono text-xs font-medium tracking-[0.2em] whitespace-nowrap text-muc">
-        HÔM NAY · {label}
-      </span>
-    </li>
+    <div className="flex h-full min-h-0 items-start gap-4 lg:items-center lg:gap-7">
+      <Photo m={m} />
+      <div className="min-w-0 flex-1">
+        <h3 className="font-display text-2xl leading-tight font-extrabold tracking-tight md:text-3xl lg:text-4xl lg:leading-[1.05] 2xl:text-5xl">{m.title}</h3>
+        <p className="mt-2 text-[0.95rem] leading-snug md:text-lg lg:mt-4 lg:text-xl lg:leading-relaxed">{m.custom}</p>
+        <p className="mt-2 font-mono text-[0.7rem] tracking-wide opacity-75 lg:mt-4 lg:text-xs">
+          Ảnh:{' '}
+          <a href={m.photo.pexelsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-son">
+            {m.photo.author}
+          </a>{' '}
+          / Pexels
+        </p>
+      </div>
+    </div>
   )
 }
 
-function Milestone({ m, index, state }) {
-  const isCarp = m.art === 'ca-chep'
-  const carp = isCarp && webgl
+function Intro({ line }) {
   return (
-    <li
-      data-milestone={m.id}
-      className={`relative pl-8 lg:motion-safe:flex lg:motion-safe:w-[19rem] lg:motion-safe:shrink-0 lg:motion-safe:flex-col lg:motion-safe:pt-8 lg:motion-safe:pl-0 ${state === 'past' ? 'opacity-60' : ''}`}
-    >
-      <span
-        aria-hidden="true"
-        className={`absolute top-8 -left-[0.7rem] size-5 rounded-full border-2 border-giay lg:motion-safe:-top-[0.7rem] lg:motion-safe:left-8 ${state === 'next' ? 'bg-nhu' : 'bg-theme'}`}
-      />
-      <div
-        className="lich-du relative lg:motion-safe:flex lg:motion-safe:flex-1 lg:motion-safe:flex-col"
-        style={{ animationDelay: `${-index * 1.3}s` }}
-      >
-        <span
-          aria-hidden="true"
-          className="absolute top-[2.55rem] -left-8 h-0.5 w-8 bg-nhu lg:motion-safe:-top-8 lg:motion-safe:left-[2.55rem] lg:motion-safe:h-8 lg:motion-safe:w-0.5"
-        />
-        <article
-          className={`hard-shadow relative rounded-3xl bg-giay p-5 text-muc md:p-6 lg:motion-safe:max-h-[calc(100vh-140px)] lg:motion-safe:flex-1 ${state === 'next' ? 'border-4 border-nhu' : 'border-2 border-muc'} ${carp ? '[--hx:calc(100%-3.5rem)] [--hy:3.5rem] [mask-image:radial-gradient(circle_at_var(--hx)_var(--hy),transparent_2.6rem,#000_calc(2.6rem+1px))] md:[--hx:calc(100%-3.75rem)] md:[--hy:3.75rem]' : ''}`}
-        >
-          <span
-            aria-hidden="true"
-            className="absolute top-[2.2rem] left-1.5 size-3 rounded-full border-2 border-muc bg-theme lg:motion-safe:top-1.5 lg:motion-safe:left-[2.2rem]"
-          />
-          <MilestonePhoto id={m.id} photo={m.photo} />
-          {isCarp && (
-            <div className="absolute top-5 right-5 grid size-[4.5rem] place-items-center text-son md:top-6 md:right-6">
-              {carp ? (
-                <div data-anchor="lich-ca-chep" aria-hidden="true" className="size-full" />
-              ) : (
-                <span className="grid size-full place-items-center rounded-full border-2 border-muc bg-giay">
-                  <CaChep />
-                </span>
-              )}
-            </div>
-          )}
-          <div className="mt-4">
-            {state === 'next' && (
-              <p className="mb-2 inline-block rounded-full bg-son px-2.5 py-0.5 font-mono text-[0.65rem] font-medium tracking-[0.2em] text-giay">SẮP TỚI</p>
-            )}
-            <p className="font-display text-4xl leading-none font-extrabold tracking-tight md:text-5xl">{m.solar}</p>
-            <p className="mt-2 font-mono text-[0.7rem] font-medium tracking-[0.08em] whitespace-nowrap text-son">{m.lunar}</p>
-          </div>
-          <h3 className="mt-4 font-display text-2xl font-extrabold tracking-tight">{m.title}</h3>
-          <p className="mt-2 leading-relaxed">{m.custom}</p>
-        </article>
+    <div className="flex h-full max-w-md flex-col justify-center">
+      <p className="text-base leading-relaxed md:text-lg lg:text-2xl lg:leading-snug">
+        Tám cái hẹn từ ngày đưa ông Táo tới Rằm tháng Giêng, mỗi hẹn một tờ lịch.
+      </p>
+      <p className="mt-3 text-sm leading-relaxed opacity-80 md:text-base">
+        {line}. Cuộn xuống, hoặc nắm tờ lịch kéo xuống, để xé từng ngày. Ngày âm và can chi tính theo lịch Việt Nam, giờ +7.
+      </p>
+    </div>
+  )
+}
+
+function Header() {
+  return (
+    <>
+      <h2 className="mt-2 font-display text-[1.6rem] leading-[0.95] font-extrabold tracking-tight md:text-5xl lg:text-6xl">Tết có lịch, vui có hẹn.</h2>
+    </>
+  )
+}
+
+function Fireworks() {
+  return [
+    ['18%', '20%', '#ffd23f', '0s'],
+    ['62%', '14%', '#ff6b6b', '-0.9s'],
+    ['40%', '48%', '#8fe3ff', '-1.7s'],
+    ['75%', '58%', '#ffd23f', '-2.2s'],
+  ].map(([left, top, color, delay]) => <span key={left} className="lich-fw" style={{ left, top, color, animationDelay: delay }} />)
+}
+
+// shortcut: chọn bố cục một lần lúc tải; đổi prefers-reduced-motion giữa chừng cần tải lại trang
+const motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+
+function PinnedCalendar({ sheets }) {
+  const [cur, setCur] = useState(0)
+  const pinRef = useRef()
+  const sheetEls = useRef([])
+  const slotEls = useRef([])
+  const scrapEls = useRef([])
+  const stRef = useRef(null)
+  const live = useRef({ p: 0, cur: 0, torn: 0, night: -1 })
+  const drag = useRef(null)
+
+  const render = (p) => {
+    const L = live.current
+    L.p = p
+    let q = 0
+    let torn = 0
+    sheets.forEach((_, i) => {
+      const el = sheetEls.current[i]
+      const t = i < TEARS ? tearOf(p, i) : 0
+      q += smoothstep(0, 1, t)
+      if (t >= 0.5) torn++
+      el.style.visibility = t >= 1 ? 'hidden' : ''
+      if (t <= 0) {
+        el.style.transform = ''
+        el.style.opacity = ''
+        el.style.setProperty('--shade', 0)
+        return
+      }
+      const ps = tearPose(t, i % 2 ? -1 : 1)
+      el.style.transform = `translate(${ps.x}%, ${ps.y}%) rotateZ(${ps.rz}deg) rotateX(${ps.rx}deg)`
+      el.style.opacity = ps.opacity
+      el.style.setProperty('--shade', ps.shade)
+    })
+
+    const k = Math.min(Math.floor(p), TEARS - 1)
+    const s = smoothstep(0.28, 0.9, tearOf(p, k))
+    const dir = k % 2 ? -1 : 1
+    SCRAPS.forEach(([, dx, dy, r], j) => {
+      const el = scrapEls.current[j]
+      el.style.opacity = s > 0 && s < 1 ? 1 - s * s : 0
+      el.style.transform = `translate(${dx * s * dir}px, ${dy * s + 220 * s * s}px) rotate(${r * s}deg)`
+    })
+
+    // Ảnh + chữ trượt theo cùng tiến độ: cũ ra trái, mới vào từ phải
+    slotEls.current.forEach((el, i) => {
+      const d = i - q
+      el.style.opacity = Math.max(0, 1 - Math.abs(d) * 1.6)
+      el.style.transform = `translateX(${d * 14}%)`
+      el.style.visibility = Math.abs(d) >= 1 ? 'hidden' : ''
+    })
+
+    // Làm tròn + chỉ ghi khi đổi: --night ở gốc cây nên mỗi lần ghi là tính lại style cả section
+    const night = Math.round(Math.max(0, 1 - Math.abs(q - NIGHT_AT) * 1.3) * 100) / 100
+    const wall = pinRef.current
+    if (night !== L.night) {
+      L.night = night
+      wall.style.setProperty('--night', night)
+      wall.toggleAttribute('data-night', night > 0.05)
+    }
+    setNight(night > 0.5)
+
+    if (torn > L.torn) playRustle()
+    L.torn = torn
+    const c = Math.round(q)
+    if (c !== L.cur) {
+      L.cur = c
+      setCur(c)
+    }
+  }
+
+  const yOf = (k) => {
+    const st = stRef.current
+    return st.start + (k / TEARS) * (st.end - st.start)
+  }
+
+  const go = (k) => {
+    if (!stRef.current) return
+    const to = Math.min(Math.max(k, 0), TEARS)
+    const steps = Math.abs(to - live.current.p)
+    scrollToY(yOf(to), Math.min(0.55 + steps * 0.3, 2.2), { easing: easeInOutCubic, lock: true })
+  }
+
+  useGSAP(() => {
+    const seg = () => window.innerHeight * (window.innerWidth >= 1024 ? 1.2 : 1)
+    const st = ScrollTrigger.create({
+      trigger: pinRef.current,
+      start: 'top top',
+      end: () => `+=${seg() * TEARS}`,
+      pin: true,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => render(self.progress * TEARS),
+      onRefresh: (self) => render(self.progress * TEARS),
+    })
+    stRef.current = st
+    render(st.progress * TEARS)
+    return () => {
+      stRef.current = null
+      setNight(false)
+    }
+  })
+
+  // Kéo tờ bằng chuột/bút: cuộn trang theo tay kéo (một nguồn: vị trí cuộn), thả > 40% chiều cao thì xé.
+  // Cảm ứng không cần: vuốt dọc đã là cuộn, tự xé.
+  const onPointerDown = (e) => {
+    const st = stRef.current
+    if (!st || e.pointerType === 'touch' || e.button !== 0) return
+    if (window.scrollY < st.start - window.innerHeight * 0.35 || window.scrollY > st.end) return
+    drag.current = { y0: e.clientY, base: Math.round(live.current.p), h: e.currentTarget.offsetHeight, r: 0 }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const onPointerMove = (e) => {
+    const d = drag.current
+    if (!d) return
+    d.r = Math.min(Math.max((e.clientY - d.y0) / d.h, d.base > 0 ? -1 : 0), d.base < TEARS ? 1 : 0)
+    scrollToY(yOf(d.base + d.r), 0, { immediate: true })
+  }
+  const onPointerUp = () => {
+    const d = drag.current
+    if (!d) return
+    drag.current = null
+    go(d.base + (d.r > 0.4 ? 1 : d.r < -0.4 ? -1 : 0))
+  }
+
+  return (
+    <div ref={pinRef} className="lich-wall relative h-svh overflow-clip">
+      <div aria-hidden="true" className="lich-noise pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="lich-night pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="lich-window pointer-events-none absolute top-[30%] left-[2.5%] hidden h-[46%] w-[15%] overflow-hidden rounded-sm lg:block">
+        <div className="lich-window-light absolute inset-0" />
+        <div className="lich-window-sky absolute inset-0">
+          <Fireworks />
+        </div>
       </div>
-    </li>
+
+      <header className="lich-ink absolute top-20 left-4 z-10 md:left-16 lg:top-19">
+        <Header />
+      </header>
+
+      <div className="absolute inset-x-0 top-[9.5rem] bottom-0 flex flex-col gap-4 px-4 pb-4 md:px-16 lg:top-[11.5rem] lg:grid lg:grid-cols-12 lg:gap-6 lg:pr-10 lg:pb-8">
+        <div className="relative z-10 flex shrink-0 flex-col items-center pt-10 lg:col-span-5 lg:justify-center">
+          <Board
+            depth={Math.min(4, sheets.length - 1 - cur)}
+            stackProps={{
+              onPointerDown,
+              onPointerMove,
+              onPointerUp,
+              onPointerCancel: onPointerUp,
+              className: 'cursor-grab select-none active:cursor-grabbing',
+            }}
+          >
+            {sheets.map((s, i) => (
+              <Sheet key={s.id} s={s} hidden={i !== cur} style={{ zIndex: sheets.length - i }} sheetRef={(el) => (sheetEls.current[i] = el)} />
+            ))}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-50">
+              {SCRAPS.map(([x], j) => (
+                <span key={x} ref={(el) => (scrapEls.current[j] = el)} className="lich-scrap" style={{ left: `${x}%` }} />
+              ))}
+            </div>
+          </Board>
+          <button
+            type="button"
+            onClick={() => go(cur + 1)}
+            disabled={cur >= TEARS}
+            className="lich-ink mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-current px-5 font-display text-base font-bold transition-opacity hover:bg-current/10 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-son disabled:opacity-40 lg:mt-5"
+          >
+            {cur >= TEARS ? 'Đã tới Rằm tháng Giêng' : 'Xé tờ này'} <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+
+        <div className="lich-ink relative min-h-0 flex-1 lg:col-span-7">
+          {sheets.map((s, i) => (
+            <div key={s.id} ref={(el) => (slotEls.current[i] = el)} aria-hidden={i !== cur || undefined} className="absolute inset-0 will-change-[transform,opacity]">
+              {i === 0 ? <Intro line={s.line} /> : <Story m={s} />}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <p aria-live="polite" className="sr-only">
+        {speak(sheets[cur])}
+      </p>
+    </div>
+  )
+}
+
+// prefers-reduced-motion: không ghim, không xé — tám tờ lịch xếp dọc như tám tấm thiệp
+function StackedCards({ sheets }) {
+  return (
+    <div className="lich-wall relative px-4 pt-24 pb-28 md:px-16 md:pb-36">
+      <div aria-hidden="true" className="lich-noise pointer-events-none absolute inset-0" />
+      <div className="relative max-w-xl">
+        <Header />
+        <Intro line={sheets[0].line} />
+      </div>
+      <ol className="relative mt-16 grid gap-16">
+        {sheets.slice(1).map((s) => (
+          <li key={s.id} className="grid items-center gap-8 [--sheet-h:min(26rem,120vw)] md:grid-cols-[auto_1fr] md:gap-14">
+            <div className="justify-self-center pt-10">
+              <Board>
+                <Sheet s={s} />
+              </Board>
+            </div>
+            <div className="h-[min(26rem,60vw)] max-md:h-48 lg:h-auto">
+              <Story m={s} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
 
 export default function LunarCalendar() {
-  const [today] = useState(() => vnDateKey(Date.now()))
-  const next = upcomingIndex(LICH_TET, today)
-  const marker = Math.ceil(todayPosition(LICH_TET, today))
-  const target = next === -1 ? LICH_TET.length - 1 : next
-  const sectionRef = useRef()
-  const pinRef = useRef()
-  const trackRef = useRef()
-  const barRef = useRef()
-  const pinState = useRef(null)
-
-  const stateOf = (m) => {
-    if (next !== -1 && m.date === LICH_TET[next].date) return 'next'
-    return m.date < today ? 'past' : 'future'
-  }
-
-  const goTo = (i) => {
-    const card = pinRef.current.querySelector(`[data-milestone="${LICH_TET[i].id}"]`)
-    const pin = pinState.current
-    if (pin) {
-      const { start, end } = pin.st
-      scrollToY(scrollForIndex(0, [pin.center(card)], pin.travel(), window.innerWidth, start, end))
-      return
-    }
-    const r = card.getBoundingClientRect()
-    scrollToY(window.scrollY + r.top - window.innerHeight * 0.25)
-  }
-
-  useGSAP(
-    () => {
-      ScrollTrigger.create({
-        trigger: pinRef.current,
-        start: 'top 40%',
-        once: true,
-        onEnter: () => next > 0 && requestAnimationFrame(() => goTo(next)),
-      })
-      const mm = gsap.matchMedia()
-      mm.add(PIN_QUERY, () => {
-        const track = trackRef.current
-        const section = document.getElementById('lich-tet')
-        const night = track.querySelector('[data-milestone="giao-thua"]')
-        const travel = () => Math.max(0, track.scrollWidth - window.innerWidth)
-        const tween = gsap.to(track, {
-          x: () => -travel(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: pinRef.current,
-            start: 'top top',
-            end: () => `+=${travel()}`,
-            pin: true,
-            scrub: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              gsap.set(barRef.current, { scaleX: self.progress })
-              const r = night.getBoundingClientRect()
-              section.classList.toggle('lich-dem', self.isActive && Math.abs(r.left + r.width / 2 - window.innerWidth / 2) < r.width * 0.6)
-            },
-            onLeave: () => section.classList.remove('lich-dem'),
-            onLeaveBack: () => section.classList.remove('lich-dem'),
-          },
-        })
-        const center = (el) => {
-          const r = el.getBoundingClientRect()
-          return r.left - track.getBoundingClientRect().left + r.width / 2
-        }
-        pinState.current = { st: tween.scrollTrigger, travel, center }
-        return () => {
-          section.classList.remove('lich-dem')
-          pinState.current = null
-        }
-      })
-      return () => mm.revert()
-    },
-    { scope: sectionRef },
-  )
-
-  const items = LICH_TET.map((m, i) => <Milestone key={m.id} m={m} index={i} state={stateOf(m)} />)
-  items.splice(marker, 0, <TodayMarker key="today" label={shortDate(today)} />)
-
+  const [sheets] = useState(() => buildSheets(vnDateKey(Date.now())))
   return (
-    <Section id="lich-tet" showLabel={false} className="px-4 pt-24 pb-28 md:px-16 md:pb-36 lg:motion-safe:px-0 lg:motion-safe:pt-0">
-      <div ref={sectionRef}>
-        <div ref={pinRef} className="relative z-20 lg:motion-safe:h-svh lg:motion-safe:overflow-hidden">
-          <SectionLabel index={ORDER} label={SECTIONS[+ORDER].label} className="lg:motion-safe:absolute lg:motion-safe:top-14 lg:motion-safe:left-16" />
-          <div
-            ref={trackRef}
-            className="mt-14 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:h-full lg:motion-safe:w-max lg:motion-safe:items-start lg:motion-safe:gap-20 lg:motion-safe:px-16 lg:motion-safe:pt-28 lg:motion-safe:pb-[4.5rem]"
-          >
-            <div className="max-w-xl lg:motion-safe:w-[28rem] lg:motion-safe:shrink-0 lg:motion-safe:self-center">
-              <h2 className="font-display text-5xl leading-[0.95] font-extrabold tracking-tight md:text-7xl">Tết có lịch, vui có hẹn.</h2>
-              <p className="mt-6 max-w-sm text-lg leading-relaxed">
-                Tám cái hẹn từ ngày đưa ông Táo tới Rằm tháng Giêng. Ngày âm tính theo lịch Việt Nam năm Đinh Mùi.
-              </p>
-              <button
-                type="button"
-                onClick={() => goTo(target)}
-                className="hard-shadow mt-8 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-muc bg-mai px-5 font-display text-lg font-bold text-muc focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-nhu"
-              >
-                Tới hôm nay <span aria-hidden="true">→</span>
-              </button>
-            </div>
-            <ol className="relative mt-14 grid gap-10 border-l-2 border-dashed border-giay/50 lg:motion-safe:mt-0 lg:motion-safe:flex lg:motion-safe:h-full lg:motion-safe:items-stretch lg:motion-safe:gap-14 lg:motion-safe:border-t-2 lg:motion-safe:border-l-0">
-              {items}
-            </ol>
-          </div>
-          <div aria-hidden="true" className="absolute right-16 bottom-8 left-16 -z-10 hidden lg:motion-safe:block">
-            <span className="block h-0.5 bg-giay/20">
-              <span ref={barRef} className="block h-full origin-left scale-x-0 bg-nhu" />
-            </span>
-          </div>
-        </div>
-      </div>
+    <Section id="lich-tet">
+      {motionOK ? <PinnedCalendar sheets={sheets} /> : <StackedCards sheets={sheets} />}
     </Section>
   )
 }

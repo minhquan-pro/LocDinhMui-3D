@@ -7,7 +7,7 @@ const flagged = (key) => SECTION_IDS.filter((_, i) => getPose(i, false)[key])
 
 describe('poses', () => {
   it('has one pose per section in page order', () => {
-    expect(SECTION_IDS).toEqual(['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'mam-ngu-qua', 'chon-mau', 'nhan-li-xi', 'dem-nguoc'])
+    expect(SECTION_IDS).toEqual(['hero', 'nam-dinh-mui', 'lich-tet', 'phong-tuc', 'khoanh-khac', 'tet-xua-nay', 'am-thuc', 'chon-mau', 'nhan-li-xi', 'dem-nguoc'])
     SECTION_IDS.forEach((_, i) => expect(getPose(i, false)).toBeTruthy())
   })
 
@@ -54,10 +54,11 @@ describe('poses', () => {
     expect(getPose(at('chon-mau'), false).position[0]).toBeGreaterThan(0.8)
   })
 
-  it('stands big in the left column of the lucky money section and keeps the upper half free on mobile', () => {
-    expect(getPose(at('nhan-li-xi'), false).position[0]).toBeLessThan(-0.8)
-    expect(getPose(at('nhan-li-xi'), false).scale).toBeGreaterThan(1)
-    for (const i of [0, 1, at('nhan-li-xi')]) expect(getPose(i, true).position[1]).toBeGreaterThan(0.6)
+  it('faces the camera almost straight on in the lucky money overlay and keeps the upper half free on mobile', () => {
+    const [, ry, rz] = getPose(at('nhan-li-xi'), false).rotation
+    expect(Math.abs(Math.sin(ry))).toBeLessThan(0.2)
+    expect(Math.abs(rz)).toBeLessThan(0.1)
+    for (const i of [0, 1]) expect(getPose(i, true).position[1]).toBeGreaterThan(0.6)
   })
 
   it('uses hand-placed mobile spots where the formula would cover text', () => {
@@ -68,7 +69,7 @@ describe('poses', () => {
     }
   })
 
-  it.each(['lich-tet', 'khoanh-khac', 'mam-ngu-qua'])('parks the envelope small in the top-right corner of %s and holds it', (id) => {
+  it.each(['lich-tet', 'khoanh-khac', 'tet-xua-nay', 'am-thuc'])('parks the envelope small in the top-right corner of %s and holds it', (id) => {
     const gallery = at(id)
     const { position, scale } = getPose(gallery, false)
     expect(position[0]).toBeGreaterThan(2.5)
@@ -91,14 +92,14 @@ describe('poses', () => {
     expect(flagged('orbit')).toEqual(['chon-mau'])
   })
 
-  it('makes the pick envelope big: ~70% of the view on desktop, ~45% on mobile', () => {
+  it('makes the pick envelope big on desktop (~70%) and leaves room for text in the pinned mobile screen (~31%)', () => {
     const pick = SECTION_IDS.indexOf('chon-mau')
     const share = (mobile) => {
       const { position, scale } = getPose(pick, mobile)
       return (2 * scale) / (2 * Math.tan((35 * Math.PI) / 360) * (6 - position[2]))
     }
     expect(share(false)).toBeCloseTo(0.7, 1)
-    expect(share(true)).toBeCloseTo(0.45, 1)
+    expect(share(true)).toBeCloseTo(0.31, 1)
   })
 
   it('maps the pick envelope to its screen spot for the DOM sunburst', () => {
@@ -108,6 +109,6 @@ describe('poses', () => {
     expect(desktop.top).toBeCloseTo(50, 5)
     const mobile = stageCenter(pick, true)
     expect(mobile.left).toBe(0)
-    expect(mobile.top).toBeCloseTo(38, 0)
+    expect(mobile.top).toBeCloseTo(23, 0)
   })
 })

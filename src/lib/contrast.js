@@ -1,4 +1,4 @@
-function luminance(hex) {
+export function luminance(hex) {
   const n = parseInt(hex.replace('#', ''), 16)
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
     const s = c / 255

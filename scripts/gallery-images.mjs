@@ -6,7 +6,8 @@ import { join, resolve } from 'node:path'
 import { GALLERY } from '../src/data/gallery.js'
 import { LICH_TET } from '../src/data/lichTet.js'
 import { CUSTOMS } from '../src/data/customs.js'
-import { MAM_PHOTO } from '../src/data/mamNguQua.js'
+import { XUA_NAY, imageId } from '../src/data/xuaNay.js'
+import { AM_THUC, imageId as amThucId } from '../src/data/amThuc.js'
 
 const WIDTHS = [640, 1280, 1920]
 const [srcDir, set = 'gallery'] = process.argv.slice(2)
@@ -14,10 +15,11 @@ const SETS = {
   gallery: { items: GALLERY, json: 'gallery-images.json' },
   lich: { items: LICH_TET.map((m) => ({ id: `lich-${m.id}`, ...m.photo })), json: 'lich-images.json' },
   customs: { items: CUSTOMS.map((c) => ({ id: `phong-tuc-${c.id}`, ...c.photo })), json: 'customs-images.json' },
-  mam: { items: [{ id: 'mam-ngu-qua', ...MAM_PHOTO }], json: 'mam-images.json', widths: [800, 1600, 2400] },
+  'xua-nay': { items: XUA_NAY.flatMap((p) => ['xua', 'nay'].map((era) => ({ id: imageId(p, era), ...p[era] }))), json: 'xua-nay-images.json', widths: [480, 960, 1440] },
+  'am-thuc': { items: AM_THUC.map((r) => ({ id: amThucId(r), ...r.photo })), json: 'am-thuc-images.json', widths: [480, 960, 1440] },
 }
 if (!srcDir || !SETS[set]) {
-  console.error('usage: node scripts/gallery-images.mjs <source-dir> [gallery|lich|customs|mam]')
+  console.error('usage: node scripts/gallery-images.mjs <source-dir> [gallery|lich|customs|xua-nay|am-thuc]')
   process.exit(1)
 }
 

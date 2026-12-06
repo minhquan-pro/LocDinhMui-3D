@@ -25,6 +25,10 @@ describe('themes', () => {
     expect(contrastRatio(t.heroInk, t.heroBg)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it.each(themes.map((t) => [t.name, t]))('%s share image text passes WCAG AA', (_, t) => {
+    expect(contrastRatio(t.shareInk, t.shareBg)).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('has the picker swatch colors', () => {
     expect(themes.map((t) => t.swatch)).toEqual(['#C8102E', '#E8B64C', '#E05A7A', '#3E9E92'])
   })
@@ -59,6 +63,10 @@ describe('wishes', () => {
       expect(w.value.trim()).not.toBe('')
       expect(w.text.length).toBeLessThanOrEqual(90)
     }
+  })
+
+  it('never names a blossom, so any wish fits any envelope design', () => {
+    for (const w of wishes) expect(`${w.text} ${w.value}`).not.toMatch(/(?<!\p{L})(đào|mai)(?!\p{L})/iu)
   })
 
   it('picks from the requested group only', () => {
