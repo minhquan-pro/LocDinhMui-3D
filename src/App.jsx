@@ -18,6 +18,7 @@ import LuckyMoney from './sections/LuckyMoney.jsx'
 import Countdown from './sections/Countdown.jsx'
 import Cursor from './components/Cursor.jsx'
 import InAppBanner from './components/InAppBanner.jsx'
+import MusicToggle from './components/MusicToggle.jsx'
 import Splash from './components/Splash.jsx'
 import { BanhLoader } from './components/splash/BanhIcon.jsx'
 import FallbackEnvelope from './components/FallbackEnvelope.jsx'
@@ -81,6 +82,7 @@ export default function App() {
       <Analytics />
       <Cursor />
       <InAppBanner />
+      <MusicToggle />
       <Nav />
       <Splash />
       {webgl ? (
